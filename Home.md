@@ -13,12 +13,12 @@ BactiPipe addresses this challenge by wrapping together the core tools used in o
 The pipeline provides **end-to-end quality control and genome assembly workflows** for both **Illumina** and **Oxford Nanopore** sequencing data:  
 ```mermaid
 graph TD
-  A[Raw Reads - Illumina and Nanopore]
-  B[Quality Control]
-  C[Genome Assembly]
-  D[Organism Identification]
-  E[Genome Quality Assessment]
-  F[Reports and Summaries]
+  A (Raw Reads - Illumina and Nanopore)
+  B(Quality Control)
+  C(Genome Assembly)
+  D(Organism Identification)
+  E(Genome Quality Assessment)
+  F(Reports and Summaries)
   A --> B
   B --> C
   C --> D
