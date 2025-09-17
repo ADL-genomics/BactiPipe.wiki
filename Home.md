@@ -16,14 +16,30 @@ graph TD
   A(Raw Reads - Illumina and Nanopore)
   B(Quality Control)
   C(Genome Assembly)
-  D(Organism Identification)
-  E(Genome Quality Assessment)
-  F(Reports and Summaries)
+  Q(Coverage depth)
+  D(Genome Quality Assessment)
+    E(Organism Identification)
+    F(CheckM Completeness)
+    G(CheckM Contamination)
+
+  R(Reports and Summaries)
+
   A --> B
   B --> C
+  B --> R
+  C --> Q
+  B --> Q  
   C --> D
   D --> E
-  E --> F
+  D --> F
+  D --> G
+  E --> R
+  F --> R
+  G --> R
+  Q --> R
+  
+
+
 ```
 ---
 
