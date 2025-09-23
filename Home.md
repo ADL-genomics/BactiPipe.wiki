@@ -1,4 +1,4 @@
-# 🧬 Welcome to the BactiPipe Wiki  
+# Welcome to the BactiPipe Wiki  
 
 **BactiPipe** was developed and is actively used by the **NGS section of the Penn State Animal Diagnostic Laboratory** to bring **consistency** to the analysis of bacterial whole-genome sequencing (WGS) data.  
 
