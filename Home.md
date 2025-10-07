@@ -50,4 +50,4 @@ graph TD
 
 ---
 
-👉 From here, new users should begin with **[Getting Started](./Getting-Started)** to install the pipeline and run their first analysis.  
+👉 **[Getting Started](./Getting-Started)**.  
