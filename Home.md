@@ -38,17 +38,15 @@ graph TD
   G --> R
   Q --> R
   
-
-
 ```
 ---
 
 ## 📂 Quick Links  
 
-- 🚀 [**Getting Started**](./Getting-Started)  
-- 🧪 [**Pipeline Workflows**](./Pipeline-Workflows)  
-- 📊 [**Database Management**](./Database-Management)  
-- ❓ [**FAQ / Troubleshooting**](./FAQ--Troubleshooting)  
+- [**Getting Started**](./Getting-Started)  
+- [**Pipeline Workflows**](./Pipeline-Workflows)  
+- [**Database Management**](./Database-Management)  
+- [**FAQ / Troubleshooting**](./FAQ--Troubleshooting)  
 
 ---
 
