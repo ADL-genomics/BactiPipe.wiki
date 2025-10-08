@@ -40,34 +40,123 @@ bactipipe relate-genomes \
   --reference path/REF.fasta \
   --reference-id REF
 ```
+Run `bactipipe relate-genomes --help` to get the full list of available options.
 
 ### Resuming work without re‑running finished per‑sample steps
 
-If you have already run the pipeline once and want to iterate quickly, add `--resume`. On a resumed run, per‑sample steps (serotyping, MLST, cgMLST) are reused when their output files already exist and are parseable; only missing or failed samples are recomputed. Cohort steps (ANI and SKA2) are recomputed on every run by default because they depend on the set of samples present. To force a single sample to recompute a step, delete that sample’s specific tool folder (for example, `Typing_<RUN>/mlst/<sample>`) and re‑run with `--resume`.
+When the pipeline has been executed previously and a quick iteration is desired, the `--resume` option can be used. In a resumed run, per-sample steps (serotyping, MLST, and cgMLST) are reused when their corresponding output files already exist and can be parsed successfully; only missing or failed samples are recomputed.
+
+Cohort-level analyses (ANI and SKA2) are recomputed on every run by default, as their results depend on the complete set of samples included in the analysis. To force recomputation of a specific sample, the corresponding tool directory (for example, Typing_<RUN>/mlst/<sample>) can be deleted prior to rerunning the pipeline with the --resume option.
+
+
+
 
 ## What happens during a run
 
-The pipeline begins by creating `Typing_<RUN_NAME>/` and initializing a `run.log` with step‑scoped messages so that long runs show visible progress. It reads the sample sheet, resolves `<sample>.fasta` for each row, records whether each file exists, and writes a manifest TSV. If a reference is provided, it is either prepended or moved to the first row when it already exists in the sample list.
+### Overview of the Typing Workflow
 
-Before heavy work begins the tool performs preflight checks. It confirms the presence of required executables either in the current environment or inside the configured conda/mamba environments for tools like SeqSero2. It also confirms the presence of all required database folders under the provided database root. If SKA2 is enabled, an early SKA preflight writes a file list containing absolute paths to every present genome and aborts the run if there are fewer than two genomes to compare; this prevents long runs from failing late.
+When initiated, the pipeline creates a directory with the name supplied by `outdir` (`Typing_<RUN_NAME>/` by default) and starts a `run.log` file that records step-specific progress messages for long runs. It then:
 
-Each sample, including the reference, is then typed. The serotyper is organism‑aware. Salmonella uses SeqSero2 in k‑mer mode with an automatic, logged fallback to assembly mode when the known `input_Ks` bug occurs. E. coli uses SerotypeFinder to extract O and H types. Klebsiella prefers Kleborate (which wraps Kaptive for K and O loci) and falls back to SerotypeFinder for O type if necessary. Other organisms use SerotypeFinder by default. Seven‑gene MLST is run when the CAPS registry indicates a scheme exists and uses the scheme name from that registry. cgMLST is also run when a scheme exists for the organism; the parser for the produced summary is tolerant to minor header variations. Independently of typing, the pipeline computes a length‑weighted GC percentage for each sample directly from the FASTA so that very small contigs do not distort the number.
+- Reads the sample sheet.  
+- Resolves each `<sample>.fasta` file listed.  
+- Verifies file existence and writes a **manifest TSV** summarizing all samples.  
+- If a reference is provided, ensures it appears as the first row in the manifest (either prepended or repositioned if already present).
 
-Relatedness comes next. When you provided a reference, the pipeline computes ANI between the reference and every other sample. By default the tool chooses skani and falls back to fastANI only if skani fails for a particular pair. The skani output includes an alignment fraction (AF), which is the fraction of the genome that aligned while estimating ANI; this is extremely useful for quality control when a high ANI is supported by only a tiny aligned region. When you did not provide a reference, the pipeline performs an all‑vs‑all ANI using skani’s triangle mode and writes both the pairs and a matrix with sample labels. In addition to ANI, the pipeline runs SKA2 split‑kmer distances for the cohort unless you disable it with `--no-ska`. If a reference is present, a derived table lists the split‑kmer distance from each sample to the reference; otherwise, an all‑pairs table is produced.
+---
 
-Finally, the pipeline consolidates results into a single final table per run and writes it alongside the intermediate TSVs. The reference row is present in every table and shows `-` for fields such as ANI or SKA distance that do not apply to comparing the reference with itself.
+### Preflight Checks
 
-## Command reference
+Before computationally intensive steps begin, several validation procedures are performed:
 
-The run name is required and anchors the output folder naming. The organism label selects the serotyper and the MLST/cgMLST schemes via the CAPS registry. The sample sheet is a four‑column TSV as described above. You must point `--db-dir` to the database root that contains the three fixed subfolders; if you maintain a global location you may instead set the environment variable `BACTIPIPE_DB_DIR` and omit the command‑line flag. An optional reference genome enables reference‑based ANI and SKA2 vs‑reference summaries and also appears as a normal sample in row 1 of the manifest. The `--ani-tool` flag accepts `auto`, `skani`, or `fastani`, with `auto` preferring skani and only using fastANI if skani fails for a pair. The `--threads` flag affects SeqSero2 only and is clamped internally to a maximum of five threads because SeqSero2 does not accept higher values.
+- **Environment verification** – Confirms that required executables are available either in the active environment or in the designated conda/mamba environments (e.g., for *SeqSero2*).  
+- **Database verification** – Ensures all required database folders are present under the specified database root.  
+- **SKA2 preflight (if enabled)** – Generates a list of absolute genome paths and halts the run early if fewer than two genomes are found, preventing wasted runtime on invalid datasets.
 
-There are a few discovery and control flags. `--list-organisms` prints a formatted table of supported organism labels, whether MLST and cgMLST are available for each, the corresponding scheme names, and the serotyper backend that will be used. `--resume` reuses existing per‑sample outputs as described earlier. `--no-ska` disables SKA2 entirely. Hidden environment‑name options exist for tools that require distinct environments but you generally do not need to pass them; instead, set environment variables such as `BACTIPIPE_ENV_SEQSERO2` and `BACTIPIPE_ENV_KLEBORATE`, and the pipeline will automatically run those tools inside the designated environments.
+---
+
+### Typing Phase
+
+Each sample—reference included—is typed using organism-specific tools:
+
+- **Salmonella** – Uses *SeqSero2* in k-mer mode, with an automatic fallback to assembly mode when the known `input_Ks` bug is detected.  
+- **E. coli** – Uses *SerotypeFinder* to identify O and H antigen types.  
+- **Klebsiella** – Prefers *Kleborate* (which wraps *Kaptive* for K and O loci) and falls back to *SerotypeFinder* for O-type if needed.  
+- **Other organisms** – Serotyping not performed at the moment.  
+
+Additionally:  
+- **Seven-gene MLST** is executed when a corresponding scheme is listed in the **CAPS registry**, using the scheme name provided there.  
+- **cgMLST** is run when an organism-specific scheme exists; the parser tolerates minor header variations in output files.  
+- **GC content** is computed directly from each FASTA, using a length-weighted average to avoid distortion by small contigs.
+
+---
+
+### Relatedness Analysis
+
+Depending on whether a reference genome is provided, the relatedness phase proceeds as follows:
+
+- **Reference-based mode** – Computes pairwise ANI between the reference and each other sample.  
+  - Uses **skani** by default, with automatic fallback to **fastANI** for failing pairs.  
+  - The skani output includes the **alignment fraction (AF)**, indicating the proportion of the genome that aligned—a key quality-control metric.  
+- **All-vs-all mode** – If no reference is supplied, computes all-pair ANI in skani’s *triangle mode*, generating both pairwise and matrix-formatted outputs.  
+- **SKA2 split-k-mer distances** – Calculated for all genomes unless disabled with `--no-ska`.  
+  - When a reference is present, a derived table reports distances to the reference.  
+  - Without a reference, a complete all-pairs distance table is generated.
+
+---
+
+### Finalization
+
+Upon completion, all intermediate TSVs are consolidated into a single **final results table** for the run.  
+- The reference row is included in every table.  
+- For fields where self-comparison is not applicable (e.g., ANI or SKA distance), a dash (`-`) is displayed.  
 
 ## Output structure and file semantics
 
-All outputs for a run live under `Typing_<RUN_NAME>/`. At the top level you will find the manifest and run configuration JSON alongside the main log file. The pipeline writes intermediate TSVs for serotypes, MLST, cgMLST, the assembly summary, and the ANI table when a reference is present. It also writes tool‑specific subfolders under `serotype/`, `mlst/`, and `cgMLST/` where each sample has its own directory containing the raw tool outputs and an accompanying stdout log for debugging. SKA2 artifacts live under `ska/` and include the file list, the all‑pairs distances, an optional vs‑reference subset, and ready‑to‑use matrices for SNP and Mash distances.
+## Output Structure
 
-The final consolidated table is named `<RUN_NAME>_final.tsv`. It preserves the manifest order and contains `sample`, `isolate`, `specimen`, and `date` from the sample sheet, followed by a `serotype` column, an `ST` column for seven‑gene MLST, a `cgST` column for cgMLST where applicable, and a `gc` column that reports the length‑weighted GC percentage per sample with three decimals. When you supplied a reference, an additional `ANI` column appears and contains the reference‑based ANI for each sample; the reference row shows `-`. When SKA2 ran and a reference is present, a `SKA_snps_vs_ref` column is also included and shows the split‑kmer SNP distance between each sample and the reference; the reference row again shows `-`. The detailed ANI table (`<RUN_NAME>_ani.tsv`) continues to include both ANI and AF as well as the tool used so that quality control can look for suspicious combinations such as a high ANI supported by a very low alignment fraction.
+All outputs generated for a run are stored under the directory `Typing_<RUN_NAME>/`. At the top level, the manifest and run configuration JSON files are located alongside the main log file. Intermediate TSV files are produced for:
+
+- **Serotypes**
+- **MLST**
+- **cgMLST**
+- **Assembly summaries**
+- **ANI table** (when a reference genome is provided)
+
+Tool-specific subdirectories are also created under `serotype/`, `mlst/`, and `cgMLST/`. Each sample has its own folder within these directories, containing the raw tool outputs and a corresponding `stdout` log for debugging.  
+Artifacts generated by **SKA2** are stored under `ska/` and include:
+
+- A file list of processed genomes  
+- All-pairs distance tables  
+- An optional reference-based subset  
+- Ready-to-use matrices for SNP and Mash distances  
+
+---
+
+## Final Output
+
+The final consolidated results table is written as `<RUN_NAME>_final.tsv`.  
+This table:
+
+- Preserves the **manifest order**  
+- Includes the columns `sample`, `isolate`, `specimen`, and `date` from the sample sheet  
+- Adds:
+  - `serotype` — predicted serotype  
+  - `ST` — seven-gene MLST sequence type  
+  - `cgST` — cgMLST type, when applicable  
+  - `gc` — length-weighted GC percentage per sample (reported to three decimals)
+
+When a reference genome is included, an additional **`ANI`** column is present, reporting the reference-based ANI for each sample. The reference row is represented with a dash (`-`).  
+
+When **SKA2** analysis is performed with a reference, a **`SKA_snps_vs_ref`** column is also included, showing the split-k-mer SNP distance between each sample and the reference (the reference row again displays `-`).  
+
+A detailed ANI table, `<RUN_NAME>_ani.tsv`, is also generated and includes:
+
+- **ANI** and **AF** values  
+- The **tool used** for each pairwise comparison  
+
+This table supports quality-control review by highlighting cases where, for example, a high ANI is supported by a very low alignment fraction.
+
+---
 
 A typical tree looks like this:
 
@@ -99,14 +188,21 @@ Typing_<RUN>/
     <RUN>_ska_matrix.snps.tsv
     <RUN>_ska_matrix.mash.tsv
 ```
+The file `<RUN>_final.tsv` is considered the primary output of the pipeline and contains all information required to interpret strain relatedness. All other files are provided to facilitate troubleshooting in cases where certain results in the main output appear inconsistent or when additional detail is needed beyond what is included in the primary output file.
 
 ## Installation and environments
 
-Most of the toolchain can live comfortably in a single environment, which keeps installation straightforward. SeqSero2, and sometimes Kleborate, benefit from being isolated into dedicated environments because of their Python/Biopython requirements. The recommended approach uses micromamba to create a base environment for the main workflow and small auxiliary environments for the few picky tools. The pipeline automatically runs those tools inside the designated environments when the environment variables `BACTIPIPE_ENV_SEQSERO2` and `BACTIPIPE_ENV_KLEBORATE` are set. If those variables are not present, the current environment is used.
+Most of the toolchain can live comfortably in a single environment, which keeps installation straightforward. SeqSero2, and sometimes Kleborate, benefit from being isolated into dedicated environments because of their Python/Biopython requirements. The recommended approach uses mamba to create a base environment for the main workflow and small auxiliary environments for the few picky tools. The pipeline automatically runs those tools inside the designated environments when the environment variables, for example `BACTIPIPE_ENV_SEQSERO2` are set. If those variables are not present, the current environment is used.
 
 ## Troubleshooting and operational notes
 
-When a required executable is missing the run fails early during preflight with an explicit message that names the missing tool and, when applicable, the environment in which it was expected. Database folders are verified up front as well so that long runs do not fail late due to an absent scheme. SeqSero2’s known `input_Ks` error is handled automatically by retrying in assembly mode; the fallback is logged to both stdout and the sample’s serotype folder. SKA2 requires at least two genomes to compute distances; the early SKA preflight writes the file list and stops the run otherwise. If you are re‑running with `--resume` and a specific sample is unexpectedly recomputed, remove that sample’s tool output folder and re‑run so that the pipeline can rebuild just that piece. Finally, the ANI output includes AF (alignment fraction) in the dedicated ANI TSV for quality control purposes, but AF is intentionally omitted from the final summary to keep it compact; if you prefer to include AF in the final table, that is a trivial change to the consolidation step.
+During preflight, the run terminates early if a required executable is missing, displaying an explicit message that identifies the missing tool and, when relevant, the environment in which it was expected. Database folders are also verified in advance to prevent long analyses from failing late due to a missing scheme.
+
+The known `input_Ks` error in SeqSero2 is handled automatically by retrying in assembly mode; this fallback is logged both to stdout and to the corresponding sample’s serotype directory. SKA2 requires at least two genomes to compute distances, and the early SKA preflight writes a file list before halting the run if this condition is not met.
+
+When a run is resumed with `--resume`, any sample that is unexpectedly recomputed can be rebuilt selectively by removing its tool output folder and re-running the pipeline.
+
+The ANI output includes the alignment fraction (AF) in the dedicated ANI TSV for quality control, but AF is intentionally excluded from the final summary table to maintain compactness. Including AF in the final table, if desired, requires only a minor modification to the consolidation step.
 
 ## Extending support to new organisms
 
