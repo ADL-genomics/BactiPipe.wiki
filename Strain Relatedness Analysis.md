@@ -108,7 +108,7 @@ Depending on whether a reference genome is provided, the relatedness phase proce
 
 ---
 
-### Finalization
+### Summary Table
 
 Upon completion, all intermediate TSVs are consolidated into a single **final results table** for the run.  
 - The reference row is included in every table.  
@@ -224,4 +224,4 @@ This tool integrates several third-party software packages. If results produced 
 | [MLST](https://bitbucket.org/genomicepidemiology/mlst/src/master/) | [PMC3318499](https://pmc.ncbi.nlm.nih.gov/articles/PMC3318499/) |
 | [cgMLSTFinder](https://bitbucket.org/genomicepidemiology/cgmlstfinder/src/master/) | [PMC6961584](https://pmc.ncbi.nlm.nih.gov/articles/PMC6961584/) |
 | [skani](https://github.com/bluenote-1577/skani) | [PMC10630134](https://pmc.ncbi.nlm.nih.gov/articles/PMC10630134/) |
-| [ska2](https://github.com/bacpop/ska.rust) | [PMC11529842](https://pmc.ncbi.nlm.nih.gov/articles/PMC11529842/) |
+| [SKA2](https://github.com/bacpop/ska.rust) | [PMC11529842](https://pmc.ncbi.nlm.nih.gov/articles/PMC11529842/) |
