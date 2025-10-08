@@ -217,7 +217,7 @@ Support grows by editing the CAPS registry that maps organism labels to serotype
 This tool integrates several third-party software packages. If results produced by this pipeline are used in publications or presentations, the authors of these tools should be appropriately acknowledged. Each linked repository provides additional citation information.
 
 | Tool | Citation |
-|------|-----------|
+|:------|:-----------|
 | [SeqSero2](https://github.com/denglab/SeqSero2) | [PMID: 31540993](https://journals.asm.org/doi/10.1128/aem.01746-19) |
 | [SerotypeFinder](https://bitbucket.org/genomicepidemiology/serotypefinder/src/master) | [PMC4508402](https://pmc.ncbi.nlm.nih.gov/articles/PMC4508402/) |
 | [Kleborate](https://github.com/klebgenomics/Kleborate) | [PMC8263825](https://pmc.ncbi.nlm.nih.gov/articles/PMC8263825/) |
@@ -225,4 +225,3 @@ This tool integrates several third-party software packages. If results produced 
 | [cgMLSTFinder](https://bitbucket.org/genomicepidemiology/cgmlstfinder/src/master/) | [PMC6961584](https://pmc.ncbi.nlm.nih.gov/articles/PMC6961584/) |
 | [skani](https://github.com/bluenote-1577/skani) | [PMC10630134](https://pmc.ncbi.nlm.nih.gov/articles/PMC10630134/) |
 | [ska2](https://github.com/bacpop/ska.rust) | [PMC11529842](https://pmc.ncbi.nlm.nih.gov/articles/PMC11529842/) |
-
