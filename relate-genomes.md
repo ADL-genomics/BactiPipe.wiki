@@ -51,24 +51,11 @@ Cohort-level analyses (ANI and SKA2) are recomputed on every run by default, as 
 
 
 
-
 ## What happens during a run
 
-The pipeline begins by creating `Typing_<RUN_NAME>/` and initializing a `run.log` with step‑scoped messages so that long runs show visible progress. It reads the sample sheet, resolves `<sample>.fasta` for each row, records whether each file exists, and writes a manifest TSV. If a reference is provided, it is either prepended or moved to the first row when it already exists in the sample list.
+### Overview of the Typing Workflow
 
-Before heavy work begins the tool performs preflight checks. It confirms the presence of required executables either in the current environment or inside the configured conda/mamba environments for tools like SeqSero2. It also confirms the presence of all required database folders under the provided database root. If SKA2 is enabled, an early SKA preflight writes a file list containing absolute paths to every present genome and aborts the run if there are fewer than two genomes to compare; this prevents long runs from failing late.
-
-Each sample, including the reference, is then typed. The serotyper is organism‑aware. Salmonella uses SeqSero2 in k‑mer mode with an automatic, logged fallback to assembly mode when the known `input_Ks` bug occurs. E. coli uses SerotypeFinder to extract O and H types. Klebsiella prefers Kleborate (which wraps Kaptive for K and O loci) and falls back to SerotypeFinder for O type if necessary. Other organisms use SerotypeFinder by default. Seven‑gene MLST is run when the CAPS registry indicates a scheme exists and uses the scheme name from that registry. cgMLST is also run when a scheme exists for the organism; the parser for the produced summary is tolerant to minor header variations. Independently of typing, the pipeline computes a length‑weighted GC percentage for each sample directly from the FASTA so that very small contigs do not distort the number.
-
-Relatedness comes next. When you provided a reference, the pipeline computes ANI between the reference and every other sample. By default the tool chooses skani and falls back to fastANI only if skani fails for a particular pair. The skani output includes an alignment fraction (AF), which is the fraction of the genome that aligned while estimating ANI; this is extremely useful for quality control when a high ANI is supported by only a tiny aligned region. When you did not provide a reference, the pipeline performs an all‑vs‑all ANI using skani’s triangle mode and writes both the pairs and a matrix with sample labels. In addition to ANI, the pipeline runs SKA2 split‑kmer distances for the cohort unless you disable it with `--no-ska`. If a reference is present, a derived table lists the split‑kmer distance from each sample to the reference; otherwise, an all‑pairs table is produced.
-
-Finally, the pipeline consolidates results into a single final table per run and writes it alongside the intermediate TSVs. The reference row is present in every table and shows `-` for fields such as ANI or SKA distance that do not apply to comparing the reference with itself.
-
-## Command reference
-
-## Overview of the Typing Workflow
-
-When initiated, the pipeline creates a directory named `Typing_<RUN_NAME>/` and starts a `run.log` file that records step-specific progress messages for long runs. It then:
+When initiated, the pipeline creates a directory with the name supplied by `outdir` (`Typing_<RUN_NAME>/` by default) and starts a `run.log` file that records step-specific progress messages for long runs. It then:
 
 - Reads the sample sheet.  
 - Resolves each `<sample>.fasta` file listed.  
@@ -77,7 +64,7 @@ When initiated, the pipeline creates a directory named `Typing_<RUN_NAME>/` and 
 
 ---
 
-## Preflight Checks
+### Preflight Checks
 
 Before computationally intensive steps begin, several validation procedures are performed:
 
@@ -87,14 +74,14 @@ Before computationally intensive steps begin, several validation procedures are 
 
 ---
 
-## Typing Phase
+### Typing Phase
 
 Each sample—reference included—is typed using organism-specific tools:
 
 - **Salmonella** – Uses *SeqSero2* in k-mer mode, with an automatic fallback to assembly mode when the known `input_Ks` bug is detected.  
 - **E. coli** – Uses *SerotypeFinder* to identify O and H antigen types.  
 - **Klebsiella** – Prefers *Kleborate* (which wraps *Kaptive* for K and O loci) and falls back to *SerotypeFinder* for O-type if needed.  
-- **Other organisms** – Default to *SerotypeFinder*.  
+- **Other organisms** – Serotyping not performed at the moment.  
 
 Additionally:  
 - **Seven-gene MLST** is executed when a corresponding scheme is listed in the **CAPS registry**, using the scheme name provided there.  
@@ -103,7 +90,7 @@ Additionally:
 
 ---
 
-## Relatedness Analysis
+### Relatedness Analysis
 
 Depending on whether a reference genome is provided, the relatedness phase proceeds as follows:
 
@@ -117,12 +104,11 @@ Depending on whether a reference genome is provided, the relatedness phase proce
 
 ---
 
-## Finalization
+### Finalization
 
 Upon completion, all intermediate TSVs are consolidated into a single **final results table** for the run.  
 - The reference row is included in every table.  
 - For fields where self-comparison is not applicable (e.g., ANI or SKA distance), a dash (`-`) is displayed.  
-
 
 ## Output structure and file semantics
 
