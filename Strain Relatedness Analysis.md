@@ -1,20 +1,22 @@
-# Bactipipe: Assembled‑Genome Typing & Relatedness (`relate-genomes`)
+# Strain Relatedness Analysis Using WGS data
 
-This page documents the assembled‑genome typing and relatedness pipeline that lives in `bactipipe/scripts/type_genomes.py` and is launched from the top‑level launcher as `bactipipe relate-genomes …` (or as the console script `relate-genomes` if you installed that entry point). The tool types bacterial assemblies and summarizes how the genomes in a run relate to one another, optionally with respect to a designated reference genome.
+This page describes the workflow for bacterial typing using assembled genomes, aimed at determining the genetic relatedness among isolates within a given set. The analysis is performed using the `relate-genomes` subcommand of the BactiPipe pipeline (`bactipipe relate-genomes`). This tool classifies bacterial assemblies and summarizes their relationships to one another, optionally using a specified reference genome for comparison.
 
 ## Why this tool exists
 
-In practice, downstream decisions often depend on a few core answers: “what is the serotype?”, “what is the seven‑gene MLST and the cgMLST ST if a scheme exists?”, and “how similar are these assemblies to a known reference or to each other?”. Doing this by hand across different organisms quickly turns into juggling incompatible command‑line flags, database paths, and tool versions. This pipeline makes those answers routine. It runs organism‑aware serotyping, MLST and cgMLST where appropriate, computes ANI to a reference when one is provided (or performs an all‑vs‑all ANI when it isn’t), and complements that with SKA2 split‑kmer distances for cohort‑level relatedness. It writes a consistent set of outputs so that reporting scripts don’t have to guess where to look, and it can reuse existing results during re‑runs to save time.
+In practice, downstream decisions often depend on a few core answers: “what is the serotype?”, “what is the sequence type(MLST or cgMLST ST if a scheme exists)?”, and “how similar are these assemblies to a known reference or to each other?”. Doing this by hand across different organisms quickly turns into juggling incompatible command‑line flags, database paths, and tool versions. This pipeline makes those answers routine. It runs organism‑aware serotyping, MLST and cgMLST where appropriate, computes ANI to a reference when one is provided (or performs an all‑vs‑all ANI when it isn’t), and complements that with SKA2 split‑kmer distances for cohort‑level relatedness. It writes a consistent set of outputs so that reporting scripts don’t have to guess where to look, and it can reuse existing results during re‑runs to save time.
 
-The design is intentionally pragmatic. Most tools run in a single environment for simplicity and speed, while SeqSero2 (and optionally Kleborate) can be isolated into their own conda/mamba environments when they need older Python/Biopython stacks. Databases live under a single root directory with fixed subfolder names so the command line stays uncluttered. A small CAPS registry describes which organisms have MLST/cgMLST schemes and which serotyper to use; as schemes become available, support grows by editing that registry, not the core logic.
+The design is intentionally pragmatic. Most tools run in a single environment for simplicity and speed, while a few tools like SeqSero2 can be isolated into their own conda/mamba environments when they need older Python/Biopython stacks. Databases live under a single root directory with fixed subfolder names so the command line stays uncluttered. A small CAPS registry describes which organisms have MLST/cgMLST schemes and which serotyper to use; as schemes become available, support grows by editing that registry, not the core logic.
 
 ## Inputs and assumptions
 
-The pipeline expects a tab‑delimited sample sheet with four columns named `sample`, `isolate`, `specimen`, and `date`. A header row with those exact names is detected and skipped. For each row the pipeline looks for an assembly named `<sample>.fasta` in the assemblies directory. By default the assemblies live at `./<RUN_NAME>/assemblies/genomes/`, but you may point to any directory.
+The pipeline expects a tab‑delimited sample sheet with four columns named `sample`, `isolate`, `specimen`, and `date`. A header row with those exact names is detected and skipped. For each row the pipeline looks for an assembly named `<sample>.fasta` in the assemblies directory.
 
-You may provide a reference assembly. When you do, the reference is treated as a normal sample and placed as the first row of the manifest. Its sample ID can be supplied explicitly via `--reference-id` or inferred from the first FASTA header. Treating the reference as a sample ensures that every result table contains the reference row, and that every other sample can be compared directly to it. In the reference‑based ANI table the reference’s ANI/AF entries are rendered as a dash. If you do not provide a reference, the pipeline performs an all‑vs‑all ANI using skani.
+A reference assembly can optionally be provided via `--reference`. When specified, the reference is treated as a regular sample and placed as the first row in the output files. Its sample ID may be supplied explicitly via `--reference-id` or inferred from the first FASTA header. Treating the reference as a sample ensures that each result table includes a reference row, allowing all other samples to be compared directly against it. In the reference-based ANI table, the reference’s ANI/AF entries are shown as a dash.
 
-The pipeline requires a database root directory. Subfolders under that root have fixed names: `serotypefinder_db/`, `mlst_db/`, and `cgmlstfinder_db/`. These names are not configurable from the command line to keep runs reproducible and to reduce surprises; if a required folder is missing, the run fails early with a clear message. The organism‑to‑scheme mapping comes from the CAPS registry and determines which MLST and cgMLST schemes (if any) are used for a given organism label.
+If no reference is provided, the pipeline performs an all-vs-all ANI computation using skani. A similar pattern is applied for SKA2 split-kmer distances to estimate SNP distances either among genomes in the set or between each genome and the designated reference.
+
+The pipeline requires a database root directory. Subfolders under that root have fixed names: `serotypefinder_db/`, `mlst_db/`, and `cgmlstfinder_db/`. These names are directly derivatives of databases from cge's bitbucket repositories: [bitbucket.org/genomicepidemiology/workspace/repositories]. They are not configurable from the command line to keep runs reproducible and to reduce surprises; if a required folder is missing, the run fails early with a clear message. The organism‑to‑scheme mapping comes from the CAPS registry and determines which MLST and cgMLST schemes (if any) are used for a given organism label.
 
 ## Quick start
 
@@ -24,19 +26,19 @@ bactipipe relate-genomes --list-organisms
 
 # Run Salmonella typing and relatedness on a batch with a shared database root
 bactipipe relate-genomes \
-  --run-name 240901_SALMONELLA_BATCH_1 \
-  --organism salmonella \
-  --db-dir /db/bactipipe \
-  --sample-sheet /data/sheets/240901.txt
+  --run-name <RUN_NAME> \
+  --organism salmonella \ # get the exact name with --list-organisms
+  --db-dir /path/db_root \
+  --sample-sheet /path/<sample_sheet>
 
 # Same run, but designate a reference (it becomes row 1 in the manifest)
 bactipipe relate-genomes \
-  --run-name 240901_SALMONELLA_BATCH_1 \
+  --run-name <RUN_NAME> \
   --organism salmonella \
-  --db-dir /db/bactipipe \
-  --sample-sheet /data/sheets/240901.txt \
-  --reference /refs/salmonella/ST34.fasta \
-  --reference-id ST34_REF
+  --db-dir /path/db_root \
+  --sample-sheet /path/<sample_sheet> \
+  --reference path/REF.fasta \
+  --reference-id REF
 ```
 
 ### Resuming work without re‑running finished per‑sample steps
