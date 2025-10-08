@@ -50,4 +50,4 @@ graph TD
 
 ---
 
-👉 **[Getting Started](./Getting-Started)**.  
+👉 **[Getting Started](./Getting-Started)**.
