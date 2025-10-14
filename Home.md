@@ -57,12 +57,8 @@ flowchart TD
 ---
 
 ## 📂 Quick Links  
-
-- [**Getting Started**](./Getting-Started)  
-- [**Pipeline Workflows**](./Pipeline-Workflows)  
-- [**Database Management**](./Database-Management)  
-- [**FAQ / Troubleshooting**](./FAQ--Troubleshooting)  
+- [**Installation**](./Installation)
+- [**WGS Quality Control (QC)**](./WGS%20Quality%20Control%20%28QC) 
+- [**Strain Relatedness Analysis**](./Strain%20Relatedness%20Analysis)    
 
 ---
-
-👉 **[Getting Started](./Getting-Started)**.
