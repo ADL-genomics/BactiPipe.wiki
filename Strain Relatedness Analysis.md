@@ -7,7 +7,7 @@ In practice, downstream decisions in bacterial genomics often hinge on a few key
 
 This pipeline was developed to make such analyses routine and reproducible. It performs organism-aware in-silico **serotyping**, **Multi-Locus Sequence Typing (MLST)**, and **Core-Genome MLST (cgMLST)** where applicable, computes the **Average Nucleotide Identity (ANI)** relative to a reference genome (or performs an all-vs-all comparison when no reference is provided), and complements these analyses with **SKA2 split-kmer SNP distances** to assess cohort-level relatedness. The outputs follow a consistent structure so that reporting scripts can reliably locate required data, and the pipeline reuses existing results on subsequent runs to reduce computational time.
 
-The overall design is intentionally pragmatic. Most tools run within a single environment for simplicity and performance, while a few—such as **SeqSero2**—can be isolated into their own conda or mamba environments when older Python or Biopython stacks are required. All databases are organized under a single root directory with fixed subfolder names, keeping command-line usage concise. A compact **CAPS registry** defines which organisms have MLST or cgMLST schemes and which serotyper to use. As new schemes become available, support can be expanded simply by updating the registry rather than modifying the core logic.
+Most tools run within a single environment for simplicity and performance, while a few—such as **SeqSero2**—can be isolated into their own conda or mamba environments when older Python or Biopython stacks are required. All databases are organized under a single root directory with fixed subfolder names, keeping command-line usage concise. A compact **CAPS registry** defines which organisms have MLST or cgMLST schemes and which serotyper to use. As new schemes become available, support can be expanded simply by updating the registry rather than modifying the core logic.
 
 ## Inputs and assumptions
 
@@ -34,7 +34,8 @@ bactipipe relate-genomes \
   --accession <accession> \ # This will be the prefix for output files
   --organism salmonella \ # get the exact name with --list-organisms
   --db-dir /path/db_root \
-  --sample-sheet /path/<sample_sheet>
+  --sample-sheet /path/<sample_sheet> \
+  --assemblies-dir path/<genome_files_directory>
 
 # Same run, but designate a reference (it becomes row 1 in the manifest)
 bactipipe relate-genomes \
@@ -45,7 +46,8 @@ bactipipe relate-genomes \
   --db-dir /path/db_root \
   --sample-sheet /path/<sample_sheet> \
   --reference path/<REF>.fasta \
-  --reference-id <REF>
+  --reference-id <REF> \
+  --assemblies-dir path/<genome_files_directory>
 ```
 Run `bactipipe relate-genomes --help` to get the full list of available options.
 
@@ -192,11 +194,9 @@ Typing_<RUN>/<accession>
     <accession>_ska_matrix.snps.tsv
     <accession>_ska_matrix.mash.tsv
 ```
-The file `<accession>_final.tsv` is considered the primary output of the pipeline and contains all information required to interpret strain relatedness. All other files are provided to facilitate troubleshooting in cases where certain results in the main output appear inconsistent or when additional detail is needed beyond what is included in the primary output file.
+The file **<accession>_final.pdf** is considered the primary output of the pipeline and contains all information required to interpret strain relatedness. In addition, it includes relevant **metadata** such as the run name, accession number or case ID, and analysis date, which may be useful for backtracing. The report also records the **version numbers** of the tools used, ensuring reproducibility and aiding in troubleshooting when needed.
 
-## Installation and environments
-
-Most of the toolchain can live comfortably in a single environment, which keeps installation straightforward. SeqSero2, and sometimes Kleborate, benefit from being isolated into dedicated environments because of their Python/Biopython requirements. The recommended approach uses mamba to create a base environment for the main workflow and small auxiliary environments for the few picky tools. The pipeline automatically runs those tools inside the designated environments when the environment variables, for example `BACTIPIPE_ENV_SEQSERO2` are set. If those variables are not present, the current environment is used.
+All other files are provided to support troubleshooting, particularly when certain results in the main output appear inconsistent or when more detailed information is required than what is presented in the primary report.
 
 ## Troubleshooting and operational notes
 
@@ -216,7 +216,7 @@ Support grows by editing the CAPS registry that maps organism labels to serotype
 
 This tool integrates several third-party software packages. If results produced by this pipeline are used in publications or presentations, the authors of these tools should be appropriately acknowledged. Each linked repository provides additional citation information.
 
-| Tool | Citation |
+| Tool | Reference |
 |:------|:-----------|
 | [SeqSero2](https://github.com/denglab/SeqSero2) | [PMID: 31540993](https://journals.asm.org/doi/10.1128/aem.01746-19) |
 | [SerotypeFinder](https://bitbucket.org/genomicepidemiology/serotypefinder/src/master) | [PMC4508402](https://pmc.ncbi.nlm.nih.gov/articles/PMC4508402/) |

@@ -18,11 +18,13 @@ graph TD
   C(Genome Assembly)
   Q(Coverage depth)
   D(Genome Quality Assessment)
-    E(Organism Identification)
-    F(CheckM Completeness)
-    G(CheckM Contamination)
-
-  R(Reports and Summaries)
+  E(Organism Identification)
+  F(CheckM Completeness)
+  G(CheckM Contamination)
+  H(Strain Relatednes Analsysis)
+  I(Identification of Virulence and AMR factors)
+  R(QC Reports)
+  S(Analysis Reports)
 
   A --> B
   B --> C
@@ -37,7 +39,10 @@ graph TD
   F --> R
   G --> R
   Q --> R
-  
+  R --> H
+  R --> I
+  H --> S
+  I --> S
 ```
 ---
 
