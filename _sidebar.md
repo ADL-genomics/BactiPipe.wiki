@@ -4,7 +4,7 @@
 
 # Installation
 
-[Installation](./Installation)
+[Software Requirements and Installation](./Installation)
 
 # Pipelines
 
