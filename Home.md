@@ -23,12 +23,14 @@ graph TD
   G(CheckM Contamination)
   H(Strain Relatednes Analsysis)
   I(Identification of Virulence and AMR factors)
-  R(QC Reports)
+  R(Assembled Genomes)
+  T(QC Reports)
   S(Analysis Reports)
 
   A --> B
   B --> C
   B --> R
+  B --> T
   C --> Q
   B --> Q  
   C --> D
@@ -39,6 +41,10 @@ graph TD
   F --> R
   G --> R
   Q --> R
+  E --> T
+  F --> T
+  G --> T
+  Q --> T
   R --> H
   R --> I
   H --> S
