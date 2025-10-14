@@ -58,7 +58,7 @@ flowchart TD
 
 ## 📂 Quick Links  
 - [**Installation**](./Installation)
-- [**WGS Quality Control (QC)**](./WGS%20Quality%20Control%20%28QC) 
+- [**WGS Quality Control (QC)**](./WGS-Quality-Control-(QC)) 
 - [**Strain Relatedness Analysis**](./Strain%20Relatedness%20Analysis)    
 
 ---
