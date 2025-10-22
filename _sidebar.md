@@ -2,9 +2,9 @@
 
 [Workflow Overview](./Home)
 
-# Installation
-
 [Software Requirements and Installation](./Installation)
+
+[Database management](./Database-management)
 
 # Pipelines
 

@@ -1,6 +1,6 @@
 # Strain Relatedness Analysis Using WGS data
 
-This page describes the workflow for bacterial typing using **assembled genomes**, aimed at determining the genetic relatedness among isolates within a given set. The analysis is performed using the `relate-genomes` subcommand of the BactiPipe pipeline (`bactipipe relate-genomes`). This tool classifies bacterial assemblies and summarizes their relationships to one another, optionally using a specified reference genome for comparison.
+This page describes the workflow for bacterial typing using **assembled genomes**, aimed at determining the genetic relatedness among isolates within a given set. The analysis is performed using the `relate` subcommand of the BactiPipe pipeline (`bactipipe relate`). This tool classifies bacterial assemblies and summarizes their relationships to one another, optionally using a specified reference genome for comparison.
 
 ## Purpose of This Tool 
 In practice, downstream decisions in bacterial genomics often hinge on a few key questions: What is the serotype? What is the sequence type (MLST or cgMLST, when a scheme exists)? How similar are these assemblies to a known reference or to one another? Performing these analyses manually across multiple organisms quickly becomes cumbersome, involving incompatible command-line options, database paths, and tool versions.
@@ -25,10 +25,10 @@ Although the tool is flexible enough to operate on any collection of assembled g
 
 ```bash
 # List supported organisms and their schemes, then exit
-bactipipe relate-genomes --list-organisms
+bactipipe relate --list-organisms
 
 # Run Salmonella typing and relatedness on a batch with a shared database root
-bactipipe relate-genomes \
+bactipipe relate \
   --name <analyst_initials> \
   --run-name <RUN_NAME> \
   --accession <accession> \ # This will be the prefix for output files
@@ -38,7 +38,7 @@ bactipipe relate-genomes \
   --assemblies-dir path/<genome_files_directory>
 
 # Same run, but designate a reference (it becomes row 1 in the manifest)
-bactipipe relate-genomes \
+bactipipe relate \
   --name <analyst_initials> \
   --run-name <RUN_NAME> \
   --accession <accession> \
@@ -49,7 +49,7 @@ bactipipe relate-genomes \
   --reference-id <REF> \
   --assemblies-dir path/<genome_files_directory>
 ```
-Run `bactipipe relate-genomes --help` to get the full list of available options.
+Run `bactipipe relate --help` to get the full list of available options.
 
 ### Resuming work without re‑running finished per‑sample steps
 
