@@ -70,11 +70,27 @@ Although this tool can be run on any genome assemblies, it is typically used aft
 ### Example Commands
 
 ```
+# View detailed usage information
+bactipipe detect --help
+
 # View supported organisms
 bactipipe detect --organism-list
 
 # Detect AMR and virulence traits
-bactipipe detect   --analyst JD   --run-name 250101_10_SEQ10_XYZ   --accession P25XXXXX   --genomes_dir /data/assemblies   --sample_sheet /data/sample_sheet.tsv   --db-dir /data/databases   --organism Escherichia   --threads 8
+bactipipe detect   --analyst JD   --run-name 250101_10_SEQ10_XYZ   --accession P25XXXXX \
+  --genomes_dir /data/assemblies   --sample_sheet /data/sample_sheet.tsv  \
+  --db-dir /data/databases   --organism Escherichia   --threads 8
+
+# Detect virulence genes only (no AMR genes)
+bactipipe detect   --analyst JD   --run-name 250101_10_SEQ10_XYZ   --accession P25XXXXX \
+  --genomes_dir /data/assemblies   --sample_sheet /data/sample_sheet.tsv  \
+  --db-dir /data/databases  --organism Escherichia   --virulence-only --threads 8
+
+# Detect AMR genes and point mutations (no virulence genes)
+bactipipe detect   --analyst JD   --run-name 250101_10_SEQ10_XYZ   --accession P25XXXXX \
+  --genomes_dir /data/assemblies   --sample_sheet /data/sample_sheet.tsv  \
+  --db-dir /data/databases  --organism Escherichia   --amr-only --threads 8
+
 ```
 
 ### Mode Control
@@ -152,7 +168,8 @@ Detect_<RUN>/<accession>
  ├── <isolate>.vf.tsv
  ├── <isolate>.summary.tsv
  ├── reports/
- │    └── traits_report.pdf
+ │    ├── <accession>_vir_amr_detect.pdf
+ │    └── <accession>_vir_amr_detect.tsv
  └── versions.json
 ```
 
@@ -228,15 +245,6 @@ Database versions use release dates (e.g., `2025-07-16.1`) when available.
 
 Thresholds are displayed in both `versions.json` and the PDF header.
 
----
-
-## Example Command
-
-```
-bactipipe detect   --analyst JD   --run-name 250101_10_SEQ10_XYZ   --accession P2540308   --genomes_dir /data/assemblies   --sample_sheet /data/sample_sheet.tsv   --db-dir /data/databases   --organism Escherichia   --threads 8
-```
-
----
 
 ## Acknowledgments
 
