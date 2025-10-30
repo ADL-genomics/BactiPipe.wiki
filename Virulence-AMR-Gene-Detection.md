@@ -179,7 +179,8 @@ Detect_<RUN>/<accession>
 | `<isolate>.amr.tsv` | Parsed AMR genes and point mutations. |
 | `<isolate>.vf.tsv` | Parsed virulence factors. |
 | `<isolate>.summary.tsv` | Combined per-sample results. |
-| `traits_report.pdf` | Unified multi-sample report. |
+| `<accession>_vir_amr_detect.pdf` | Unified multi-sample report. |
+| `<accession>_vir_amr_detect.tsv` | Unified multi-sample report. |
 | `versions.json` | Tool and database version information. |
 
 ---
@@ -188,7 +189,7 @@ Detect_<RUN>/<accession>
 
 ### Report Overview
 
-The PDF report (`reports/traits_report.pdf`) consolidates all isolates into a single, printable document.  
+The PDF report (`reports/<accession>_vir_amr_detect.pdf`) consolidates all isolates into a single, printable document.  
 It contains two major sections: **Virulence Factors** and **AMR Determinants**.
 
 ### Header Section
@@ -246,6 +247,22 @@ Database versions use release dates (e.g., `2025-07-16.1`) when available.
 Thresholds are displayed in both `versions.json` and the PDF header.
 
 
+## Troubleshooting
+
+- The run will stop if a required executable is missing or a database cannot be found.  
+- FASTA files listed in the sample sheet but missing from the genome folder are skipped with a warning.  
+- Temporary directories are created under `<outdir>/.tmp/` and automatically cleaned.  
+- When separate conda environments are used (`viramr` and `abricate`), the pipeline automatically switches between them.  
+- `versions.json` provides a full record of tool and database versions for reproducibility.
+
+---
+
+## Output Interpretation
+
+The file `<accession>_vir_amr_detect.pdf` is the **primary output** of this analysis.  
+It contains all information necessary to interpret AMR and virulence findings.  
+All other TSV files are secondary outputs intended for validation, troubleshooting, or downstream analysis.
+
 ## Acknowledgments
 
 This analysis integrates the following third-party tools.  
@@ -261,19 +278,3 @@ Please cite the corresponding publications when reporting results derived from t
 | **ABRicate** | [GitHub Repo](https://github.com/tseemann/abricate) |
 
 ---
-
-## Troubleshooting
-
-- The run will stop if a required executable is missing or a database cannot be found.  
-- FASTA files listed in the sample sheet but missing from the genome folder are skipped with a warning.  
-- Temporary directories are created under `<outdir>/.tmp/` and automatically cleaned.  
-- When separate conda environments are used (`viramr` and `abricate`), the pipeline automatically switches between them.  
-- `versions.json` provides a full record of tool and database versions for reproducibility.
-
----
-
-## Output Interpretation
-
-The file `,accession>_vir_amr_detect.pdf` is the **primary output** of this analysis.  
-It contains all information necessary to interpret AMR and virulence findings.  
-All other TSV files are secondary outputs intended for validation, troubleshooting, or downstream analysis.
