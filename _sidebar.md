@@ -15,11 +15,3 @@
 [Virulence and AMR Gene Detection](./Virulence-AMR-Gene-Detection)
 
 ***
-
-***
-
-***
-
-***
-
-***
