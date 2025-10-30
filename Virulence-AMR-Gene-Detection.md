@@ -269,7 +269,7 @@ This analysis integrates the following third-party tools.
 Please cite the corresponding publications when reporting results derived from this workflow.
 
 | Tool | Reference |
-|------|------------|
+|:-----|:-----------|
 | **AMRFinderPlus** | [PMC8208984](https://pmc.ncbi.nlm.nih.gov/articles/PMC8208984/) |
 | **VirulenceFinder** | [PMC3993690](https://pmc.ncbi.nlm.nih.gov/articles/PMC3993690/) |
 | **VFDB** | [PMC539962](https://pmc.ncbi.nlm.nih.gov/articles/PMC539962/) |
