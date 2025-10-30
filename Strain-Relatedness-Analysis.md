@@ -91,7 +91,7 @@ Each sample—reference included—is typed using organism-specific tools:
 
 Additionally:  
 - **Seven-gene MLST** is executed when a corresponding scheme is listed in the **CAPS registry**, using the scheme name provided there.  
-- **cgMLST** is run when an organism-specific scheme exists; the parser tolerates minor header variations in output files.  
+- **cgMLST** is run when an organism-specific scheme exists.  
 - **GC content** is computed directly from each FASTA file.
 
 ---
