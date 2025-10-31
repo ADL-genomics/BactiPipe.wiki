@@ -1,4 +1,4 @@
-# AMR and Virulence Gene Detection Using Assembled Genomes
+# Virulence and AMR Gene Detection Using Assembled Genomes
 
 This page describes the workflow for **antimicrobial-resistance (AMR)** and **virulence gene** detection from assembled bacterial genomes using the BactiPipe sub-command `detect`:
 
