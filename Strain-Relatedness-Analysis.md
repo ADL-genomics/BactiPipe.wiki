@@ -21,7 +21,7 @@ The pipeline requires a database root directory. Subfolders under that root have
 
 ## Quick start
 
-Although the tool is flexible enough to operate on any collection of assembled genomes within a folder, it was designed primarily as a downstream step following the **[Quality Control (QC) stage](./WGS%20Quality%20Control%20%28QC%29.md)** of the BactiPipe pipeline. Consequently, the naming conventions for the run ID and sample IDs adhere to the same logic used in earlier stages. The input assemblies should be of high quality and free of significant sequence contamination.
+Although the tool is flexible enough to operate on any collection of assembled genomes within a folder, it was designed primarily as a downstream step following the **[Quality Control (QC) stage](./WGS-Quality-Control)** of the BactiPipe pipeline. Consequently, the naming conventions for the run ID and sample IDs adhere to the same logic used in earlier stages. The input assemblies should be of high quality and free of significant sequence contamination.
 
 ```bash
 # List supported organisms and their schemes, then exit
