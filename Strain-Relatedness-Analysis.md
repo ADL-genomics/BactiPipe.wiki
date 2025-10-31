@@ -2,12 +2,16 @@
 
 This page describes the workflow for bacterial typing using **assembled genomes**, aimed at determining the genetic relatedness among isolates within a given set. The analysis is performed using the `relate` subcommand of the BactiPipe pipeline (`bactipipe relate`). This tool classifies bacterial assemblies and summarizes their relationships to one another, optionally using a specified reference genome for comparison.
 
+---
+
 ## Purpose of This Tool 
 In practice, downstream decisions in bacterial genomics often hinge on a few key questions: What is the serotype? What is the sequence type (MLST or cgMLST, when a scheme exists)? How similar are these assemblies to a known reference or to one another? Performing these analyses manually across multiple organisms quickly becomes cumbersome, involving incompatible command-line options, database paths, and tool versions.
 
 This pipeline was developed to make such analyses routine and reproducible. It performs organism-aware in-silico **serotyping**, **Multi-Locus Sequence Typing (MLST)**, and **Core-Genome MLST (cgMLST)** where applicable, computes the **Average Nucleotide Identity (ANI)** relative to a reference genome (or performs an all-vs-all comparison when no reference is provided), and complements these analyses with **SKA2 split-kmer SNP distances** to assess cohort-level relatedness. The outputs follow a consistent structure so that reporting scripts can reliably locate required data, and the pipeline reuses existing results on subsequent runs to reduce computational time.
 
 Most tools run within a single environment for simplicity and performance, while a few—such as **SeqSero2**—can be isolated into their own conda or mamba environments when older Python or Biopython stacks are required. All databases are organized under a single root directory with fixed subfolder names, keeping command-line usage concise. A compact **CAPS registry** defines which organisms have MLST or cgMLST schemes and which serotyper to use. As new schemes become available, support can be expanded simply by updating the registry rather than modifying the core logic.
+
+---
 
 ## Inputs and assumptions
 
@@ -18,6 +22,8 @@ A reference assembly can optionally be provided via `--reference`. When specifie
 If no reference is provided, the pipeline performs an all-vs-all ANI computation using skani. A similar pattern is applied for SKA2 split-kmer distances to estimate SNP distances either among genomes in the set or between each genome and the designated reference.
 
 The pipeline requires a database root directory. Subfolders under that root have fixed names: `serotypefinder_db/`, `mlst_db/`, and `cgmlstfinder_db/`. These names are directly derivatives of databases from the Center for Genomic's Epidemiology (CGE)'s [bitbucket repositories](https//:bitbucket.org/genomicepidemiology/workspace/repositories). They are not configurable from the command line to keep runs reproducible and to reduce surprises; if a required folder is missing, the run fails early with a clear message. The organism‑to‑scheme mapping comes from the CAPS registry and determines which MLST and cgMLST schemes (if any) are used for a given organism label.
+
+---
 
 ## Quick start
 
@@ -56,6 +62,8 @@ Run `bactipipe relate --help` to get the full list of available options.
 When the pipeline has been executed previously and a quick iteration is desired, the `--resume` option can be used. In a resumed run, per-sample steps (serotyping, MLST, and cgMLST) are reused when their corresponding output files already exist and can be parsed successfully; only missing or failed samples are recomputed.
 
 Cohort-level analyses (ANI and SKA2) are recomputed on every run by default, as their results depend on the complete set of samples included in the analysis. To force recomputation of a specific sample, the corresponding tool directory (for example, Typing_<RUN>/mlst/<sample>) can be deleted prior to rerunning the pipeline with the --resume option.
+
+---
 
 ## What happens during a run
 
@@ -198,6 +206,8 @@ The file **<accession>_final.pdf** is considered the primary output of the pipel
 
 All other files are provided to support troubleshooting, particularly when certain results in the main output appear inconsistent or when more detailed information is required than what is presented in the primary report.
 
+---
+
 ## Troubleshooting and operational notes
 
 During preflight, the run terminates early if a required executable is missing, displaying an explicit message that identifies the missing tool and, when relevant, the environment in which it was expected. Database folders are also verified in advance to prevent long analyses from failing late due to a missing scheme.
@@ -208,9 +218,13 @@ When a run is resumed with `--resume`, any sample that is unexpectedly recompute
 
 The ANI output includes the alignment fraction (AF) in the dedicated ANI TSV for quality control, but AF is intentionally excluded from the final summary table to maintain compactness. Including AF in the final table, if desired, requires only a minor modification to the consolidation step.
 
+---
+
 ## Extending support to new organisms
 
 Support grows by editing the CAPS registry that maps organism labels to serotyper backends and to MLST and cgMLST schemes. Adding a new organism is simply a matter of naming the serotyper to use and, when available, the MLST and cgMLST scheme identifiers. The `--list-organisms` command reflects the registry and makes it easy to verify that the intended organism label resolves to the expected behavior before a run.
+
+---
 
 ## Acknowledgements
 
@@ -225,3 +239,5 @@ This tool integrates several third-party software packages. If results produced 
 | [cgMLSTFinder](https://bitbucket.org/genomicepidemiology/cgmlstfinder/src/master/) | [PMC6961584](https://pmc.ncbi.nlm.nih.gov/articles/PMC6961584/) |
 | [skani](https://github.com/bluenote-1577/skani) | [PMC10630134](https://pmc.ncbi.nlm.nih.gov/articles/PMC10630134/) |
 | [SKA2](https://github.com/bacpop/ska.rust) | [PMC11529842](https://pmc.ncbi.nlm.nih.gov/articles/PMC11529842/) |
+
+***
