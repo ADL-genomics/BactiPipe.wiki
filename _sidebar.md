@@ -2,7 +2,7 @@
 
 [Workflow Overview](./Home)
 
-[Installation and Environment Setup](./Installation-and-Environment-Setup.md)
+[Installation and Environment Setup](./Installation-and-Environment-Setup)
 
 [Database management](./Database-management)
 
