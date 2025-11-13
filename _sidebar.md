@@ -2,7 +2,7 @@
 
 [Workflow Overview](./Home)
 
-[Software Requirements and Installation](./Installation)
+[Installation and Environment Setup](./Installation-and-Environment-Setup.md)
 
 [Database management](./Database-management)
 
