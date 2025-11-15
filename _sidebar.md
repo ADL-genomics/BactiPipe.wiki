@@ -13,8 +13,9 @@
 # Pipelines
 
 [WGS Quality Control (QC)](./WGS-Quality-Control)
- - [QC for Illumina Data](./QC-For-Illumina-Data)
- - [QC for Nanopore Data](./QC-For-Nanopore-Data)
+- [QC for Illumina Data](./QC-For-Illumina-Data)
+- [QC for Nanopore Data](./QC-For-Nanopore-Data)
+
 [Strain Relatedness Analysis](./Strain-Relatedness-Analysis)
 
 [Virulence and AMR Gene Detection](./Virulence-And-AMR-Gene-Detection)
