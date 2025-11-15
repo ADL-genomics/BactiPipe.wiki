@@ -4,7 +4,7 @@
 
 [Installation and Environment Setup](./Installation-and-Environment-Setup)
 
-[Database management](./Database-management)
+[Database Management](./Database-Management)
 
 # Pipelines
 
