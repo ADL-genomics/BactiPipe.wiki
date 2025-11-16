@@ -32,24 +32,6 @@ This sub-pipeline:
 
 ---
 
-## Final QC PDF Report (Nanopore Component)
-
-The final PDF report contains:
-
-- Run metadata (run name, analyst, timestamps, server, sequencing platform)
-- Software versions (Filtlong, Flye, BactiPipe version, Python environment)
-- QC thresholds used
-- Per-sample raw and trimmed read statistics
-- Mean read quality and total bases
-- Coverage depth and trimming summaries
-- Assembly status and metrics
-
-Post-assembly QC (species identification, CheckM, and final QC decision) is documented separately in:
-
-➡ **[QC for Assembled Genomes](./QC-For-Assembled-Genomes)**
-
----
-
 ## Inputs and Assumptions
 
 ### 1. Raw Nanopore FASTQs

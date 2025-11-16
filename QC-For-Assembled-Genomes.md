@@ -13,7 +13,7 @@ These post-assembly QC steps include:
 
 ---
 
-## Purpose of This Stage
+## Overview of This Stage
 
 The purpose of QC on assembled genomes is to confirm that:
 
@@ -43,7 +43,7 @@ The assembled-genome QC expects:
 
 ---
 
-## Step 1 — Species Confirmation (KmerFinder)
+## Step 1 — Species Confirmation
 
 Each assembled genome is screened using **KmerFinder** to infer the most likely organism.
 

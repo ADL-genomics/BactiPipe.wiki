@@ -27,30 +27,6 @@ This sub-pipeline:
 
 ---
 
-## Final QC PDF Report
-
-At the end of the run, BactiPipe generates a detailed **PDF QC report** containing:
-
-### **1. Run Metadata**
-Run metadata provide essential contextual information about the analysis, including the run name, the analyst who executed the pipeline, the sequencing platform used (Illumina or Nanopore), the date and time of the analysis, and the server or workstation on which it was performed. These details support traceability and compliance with diagnostic documentation standards.
-
-### **2. Tool Version Numbers & QC Cutoffs**
-BactiPipe automatically records and displays the version numbers of all tools used during the run, along with the specific QC thresholds applied when determining pass/fail status. Capturing this information ensures full reproducibility and allows analyses to be repeated or audited with confidence.
-
-### **3. Sample-Level QC Results**
-For each sample:
-- Raw and trimmed mean quality  
-- Coverage depth and coverage requirements  
-- Expected vs. identified organism  
-- KmerFinder/Kraken2 match scores  
-- CheckM completeness & contamination  
-- Final Pass/Fail decision  
-- Visual QC plots (quality distribution and summary metrics)
-
-This PDF file serves as the **primary deliverable** for Illumina QC.
-
----
-
 ## Inputs and Assumptions
 
 ### 1. Raw FASTQ Reads
