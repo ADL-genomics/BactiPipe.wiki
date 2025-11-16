@@ -16,6 +16,8 @@
 
 # Pipelines
 
+## WGS Quality Control (QC)
+
 [WGS Quality Control (QC)](./WGS-Quality-Control)
 
 - [QC for Illumina Data](./QC-For-Illumina-Data)
@@ -35,9 +37,10 @@
     - [Final Output Report](./QC-For-Assembled-Genomes#step-4--final-pdf-qc-report)
     - [Troubleshooting](./QC-For-Assembled-Genomes#troubleshooting-shared-for-illumina-and-nanopore)
 
-
+## Strain Relatedness Analysis
 [Strain Relatedness Analysis](./Strain-Relatedness-Analysis)
 
+## Virulence and AMR Gene Detection
 [Virulence and AMR Gene Detection](./Virulence-And-AMR-Gene-Detection)
 
 ***
