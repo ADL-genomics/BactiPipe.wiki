@@ -168,9 +168,6 @@ If coverage still fails → **QC fails**.
 | Pre-QC quality estimation | **Internal FASTQ quality parser** | Streams FASTQ files, decodes Phred scores, and computes mean quality, Q-score distributions, total reads, and total bases. |
 | Trimming | **fastp** | Performs Q30 and (if needed) Q28 trimming passes to improve read quality and coverage. |
 | Assembly | **SPAdes** or **Skesa** | De novo assembly of Illumina reads (default: SPAdes). |
-| Species confirmation | **KmerFinder** or **Kraken2** | Confirms organism identity using assembled genomes; required when an expected organism is provided (default: KmerFinder). |
-| Assembly QC | **CheckM** | Evaluates genome completeness and contamination and contributes to the final QC status. |
-
 ---
 
 ## Post-Assembly QC
