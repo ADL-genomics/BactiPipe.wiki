@@ -10,7 +10,7 @@ The pipeline evaluates raw read quality, verifies sufficient sequencing depth, c
 
 ---
 
-## Purpose of This Tool
+## Overview of the tool
 
 Illumina QC is the primary diagnostic stage in the BactiPipe workflow. It ensures that sequence data meet minimum quality, depth, and species-identification requirements before downstream analyses (traits detection, strain relatedness, etc.).
 
