@@ -161,7 +161,7 @@ If coverage still fails → **QC fails**.
 
 ---
 
-## Tool Selection and Versions
+## Tool Selection
 
 | Step | Tool / Module | Role in the Pipeline |
 |------|---------------|-----------------------|

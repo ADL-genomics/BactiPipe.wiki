@@ -175,7 +175,7 @@ After assembly, samples transition to the shared QC workflow:
 
 ---
 
-## Tool Selection and Versions
+## Tool Selection
 
 | Step | Tool / Module | Role in the Pipeline |
 |------|---------------|-----------------------|

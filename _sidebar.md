@@ -17,12 +17,13 @@
     - [Overview of the tool](./QC-For-Illumina-Data#Overview-of-the-tool)
     - [Final Output Report](./QC-For-Illumina-Data#final-qc-pdf-report)
     - [QC Logic for Illumina](./QC-For-Illumina-Data#qc-logic-for-illumina-reads)
+    - [Tool selection](./QC-For-Illumina-Data#tool-selection)    
 
 - [QC for Nanopore Data](./QC-For-Nanopore-Data)
     - [Overview of the tool](./QC-For-Nanopore-Data#Overview-of-the-tool)
     - [Final Output Report](./QC-For-Nanopore-Data#final-qc-pdf-report)
-    - [QC Logic for Illumina](./QC-For-Illumina-Data#qc-logic-for-illumina-reads)
-
+    - [QC Logic for Nanopore](./QC-For-Nanopore-Data#qc-logic-for-nanopore-reads)
+    - [Tool selection](./QC-For-Nanopore-Data#tool-selection)
 
 - [QC for Assembled Genomes](./QC-For-Assembled-Genomes)
 
