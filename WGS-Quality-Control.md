@@ -161,10 +161,6 @@ flowchart TB
     style L1 fill:#C8E6C9
     style Q2 fill:#C8E6C9
     style V fill:#BBDEFB
-    click C1 "./QC-For-Illumina-Data"
-    click C2 "./QC-For-Nanopore-Data"
-    click J1 "https://github.com/OpenGene/fastp"
-    click O2 "https://github.com/rrwick/Filtlong"
 ```
 
 ---
