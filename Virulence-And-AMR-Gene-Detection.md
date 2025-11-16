@@ -257,12 +257,6 @@ Thresholds are displayed in both `versions.json` and the PDF header.
 
 ---
 
-## Output Interpretation
-
-The file `<accession>_vir_amr_detect.pdf` is the **primary output** of this analysis.  
-It contains all information necessary to interpret AMR and virulence findings.  
-All other TSV files are secondary outputs intended for validation, troubleshooting, or downstream analysis.
-
 ## Acknowledgments
 
 This analysis integrates the following third-party tools.  

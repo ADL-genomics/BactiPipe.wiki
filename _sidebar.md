@@ -18,7 +18,7 @@
 
 ## WGS Quality Control (QC)
 
-[WGS Quality Control (QC)](./WGS-Quality-Control)
+- [Overview of the QC Pipeline)](./WGS-Quality-Control)
 
 - [QC for Illumina Data](./QC-For-Illumina-Data)
     - [Overview of the tool](./QC-For-Illumina-Data#Overview-of-the-tool)
