@@ -1,90 +1,76 @@
-# Quality Control of Nanopore WGS Data 
+# Quality Control of Nanopore WGS Data
 
-This page describes the workflow for **Oxford Nanopore (ONT) WGS Quality Control (QC)** using the BactiPipe sub-command:
+This page describes the workflow for **Nanopore WGS Quality Control (QC)** using the BactiPipe sub-command:
 
 ```
 bactipipe qc-nanopore
 ```
 
-The pipeline evaluates raw Nanopore reads, performs quality and coverage filtering, assembles genomes, confirms organism identity, assesses genome completeness and contamination, and generates a final **PDF QC report** summarizing all results, versions, and metadata.
+The pipeline merges raw FASTQ files per barcode, evaluates read quality and sequencing depth, applies Filtlong-based trimming, performs long-read genome assembly, and then forwards high-quality assemblies to the shared post-assembly QC workflow. A consolidated **PDF QC report** is generated at the end of the run (see *QC for Assembled Genomes*).
 
 ---
 
-## Purpose of This Tool
+## Overview of the tool
 
-Nanopore reads differ significantly from Illumina reads — longer but noisier — requiring a QC process designed specifically for ONT data.
+Nanopore sequencing produces long reads with variable error profiles. The goal of this QC workflow is to ensure that each dataset contains:
+
+- Sufficient read depth (depth of coverage ≥ 50×)
+- Adequate mean read quality
+- A readset capable of producing a high-quality assembly
+
+Only samples that meet these pre-assembly QC thresholds proceed to species confirmation and assembly-level QC.
 
 This sub-pipeline:
 
-- Consolidates all FASTQ files from each barcode  
-- Computes raw read quality and yield  
-- Filters reads with **Filtlong** according to quality and target coverage  
-- Generates detailed QC plots and metrics  
-- Assembles genomes using **Flye** or **Unicycler**  
-- Confirms species identity using **KmerFinder**  
-- Runs **CheckM** to assess genome completeness and contamination  
-- Produces per-sample summaries, a TSV file, and a consolidated **PDF QC report**
+- Accepts input from **local storage or AWS S3**
+- Consolidates all FASTQ files belonging to each barcode
+- Computes raw read statistics  
+- Performs quality-and-coverage–aware read filtering using **Filtlong**
+- Enforces minimum depth and quality requirements
+- Assembles genomes using **Flye** (default)
+- Produces per-sample QC metrics and a consolidated **QC report**
 
 ---
 
-## Final QC PDF Report
+## Final QC PDF Report (Nanopore Component)
 
-At the end of the run, BactiPipe generates a comprehensive **PDF QC report** containing:
+The final PDF report contains:
 
-### **1. Run Metadata**
-- Run name  
-- Analyst name  
-- Input/output directories  
-- Server hostname  
-- Timestamp of pipeline start and finish  
-- Command used  
-- Number of CPUs used  
+- Run metadata (run name, analyst, timestamps, server, sequencing platform)
+- Software versions (Filtlong, Flye, BactiPipe version, Python environment)
+- QC thresholds used
+- Per-sample raw and trimmed read statistics
+- Mean read quality and total bases
+- Coverage depth and trimming summaries
+- Assembly status and metrics
 
-### **2. Tool and Database Versions**
-Versions are automatically detected for:
-- Filtlong  
-- Flye or Unicycler  
-- KmerFinder  
-- CheckM  
-- BactiPipe version  
-- Python version  
-- Database versions (KmerFinder DB, CheckM DB)  
+Post-assembly QC (species identification, CheckM, and final QC decision) is documented separately in:
 
-Database details:  
-👉 [Database Management](./Database-Management)
-
-### **3. Sample-Level QC Metrics**
-For each sample:
-- Raw read count and total bases  
-- Raw mean read quality  
-- Trimmed read quality and total bases  
-- Coverage and required minimum coverage  
-- KmerFinder species ID  
-- CheckM completeness and contamination  
-- Final Pass/Fail status  
-- Associated QC plots
+➡ **[QC for Assembled Genomes](./QC-For-Assembled-Genomes)**
 
 ---
 
 ## Inputs and Assumptions
 
-### 1. Raw Nanopore Reads
+### 1. Raw Nanopore FASTQs
 
-Nanopore runs typically follow:
+BactiPipe accepts input either from a **local directory** or directly from **AWS S3**.
+
+Nanopore runs typically have this structure:
 
 ```
-<run_folder>/
+<RUN_FOLDER>/
     fastq_pass/
         barcode01/*.fastq.gz
         barcode02/*.fastq.gz
         ...
 ```
 
-The pipeline automatically merges all FASTQ files per barcode.
+BactiPipe automatically locates all FASTQ files under each barcode and consolidates them into a single readset per sample, regardless of whether the files are stored locally or in S3.
 
 ### 2. Sample Sheet
 
-A **three-column tab-delimited file without a header**:
+A **three-column, tab-delimited file without a header**:
 
 | Column | Name | Description |
 |--------|------|-------------|
@@ -92,25 +78,25 @@ A **three-column tab-delimited file without a header**:
 | 2 | organism | Expected organism name |
 | 3 | barcode | Nanopore barcode (e.g., NB01, barcode02) |
 
-Organism names must match:
+Organism names must match exactly the curated list in:
 
 ```
 bactipipe/data/pathogenic_bacteria.txt
 ```
 
-Unknown organisms are allowed; species confirmation will not be used in the QC decision.
+If `"Unknown"` is used, species confirmation later in the workflow does **not** affect the final QC call.
 
 ---
 
 ## Quick Start
 
-Standard usage at ADL:
+A typical diagnostic run uses:
 
 ```
-bactipipe qc-nanopore   --analyst JD   --run-name 250101_12_SEQ12_XYZ   --sample-sheet nanopore_samples.txt   --raw-reads /gridION/run_folder   --outdir /analysis/results   --threads 48
+bactipipe qc-nanopore   --name XYZ   --run-name 25XXXX_XX_SEQ12_ABC   --sample-sheet nanopore_samples.xlsx   --raw-reads /path/to/run_folder   --outdir /analysis/results   --threads 64
 ```
 
-View usage:
+Usage help:
 
 ```
 bactipipe qc-nanopore --help
@@ -120,187 +106,118 @@ bactipipe qc-nanopore --help
 
 ## QC Logic for Nanopore Reads
 
-The Nanopore QC process is designed to ensure sufficient data yield and quality.
+### **Step 1 — Consolidation of FASTQ Files**
 
-### **Step 1 — Merge FASTQ Reads**
-
-All FASTQ files within each barcode folder are merged using one of:
-
-- `merge_gz_fastqs()` (local runs)  
-- `merge_gz_fastqs_s3()` (S3-based runs)
-
-### **Step 2 — Raw Metrics (fastq_metrics)**
-
-The pipeline computes:
-- Read count  
-- Total bases  
-- NanoPlot-style mean read quality  
-- Base-level error frequencies  
-
-These are written to `quality_metrics.txt`.
-
-### **Step 3 — Filtlong Trimming**
-
-Filtlong is used to:
-- Remove poor-quality reads  
-- Trim low-quality ends  
-- Subsample reads to reach a *desired* target coverage
-
-Decision logic:
-
-- If total bases < `min_coverage × genome_size` →  
-  Keep the **best 90% of reads** using:
-  ```
-  filtlong --min_mean_q 15 --keep_percent 90 --min_length 500
-  ```
-- Otherwise, target the desired coverage (default 300×):
-  ```
-  filtlong --min_mean_q 15 --target_bases N --min_length 500
-  ```
-
-### **Step 4 — Recompute Metrics**
-
-Trimmed reads undergo a second metrics computation.
-
-Minimum thresholds:
-
-- **Mean read Q ≥ 15**  
-- **Coverage ≥ minimum coverage (default: 50×)**
-
-If failed: QC = Fail.
+For each barcode, BactiPipe automatically gathers all FASTQ files from either the local filesystem or AWS S3 and consolidates them into a single FASTQ file. This ensures uniform processing regardless of storage location and avoids issues caused by fragmented readsets.
 
 ---
 
-## Species Confirmation
+### **Step 2 — Raw Read Metrics**
 
-After assembly, genomes are screened using **KmerFinder**.
+A fast initial assessment of read quality is performed by streaming the consolidated FASTQ file and decoding Phred quality strings.
 
-### Interpretation:
+The following metrics are computed:
 
-- If expected organism provided and recognized:
-  - **Pass** if best hit matches  
-  - **Fail** otherwise  
-- If organism `Unknown` or not recognized:
-  - Species confirmation is descriptive only  
-  - Does **not** affect QC
+- Total number of reads  
+- Total number of bases  
+- Mean read quality  
+- Read length distribution  
+- Proportions of Q<10, Q10–19, and Q≥20 bases  
 
-Database requirements:  
-👉 [Database Management](./Database-Management)
+These metrics reveal whether a dataset is likely to meet the minimum depth of coverage **before** filtering.
 
 ---
 
-## Genome Assembly
+### **Step 3 — Filtlong Trimming and Read Filtering**
 
-If read QC passes:
+Filtlong is used to remove low-quality reads and reduce excessively high depth.
 
-- Default assembler: **Flye**
-- Alternative: **Unicycler**
+#### **Low-yield samples (< 50× depth)**  
+When raw data contain too few bases for assembly, Filtlong is used to retain only the best reads:
 
-Assemblies are saved to:
+- The lowest-quality fraction of reads is removed.
+- The remaining reads have higher average quality and more favorable length distribution.
+
+#### **High-yield samples (> 300× depth)**  
+Excessively deep datasets are subsampled to avoid long-read assembly artifacts:
+
+- Filtlong selects reads to target a maximum depth of approximately 300×.
+- This reduces computational burden and limits the accumulation of sequencing errors.
+
+### **Post-Filtlong thresholds**
+
+To proceed to assembly, samples must meet:
+
+- Mean read quality ≥ **15**
+- Depth of coverage ≥ **50×**
+
+If either threshold is not met → **QC Fail** (no assembly attempted).
+
+---
+
+## Step 4 — Genome Assembly
+
+Samples that pass read-level QC are assembled using:
+
+- **Flye** (default Nanopore assembler), or  
+- **Unicycler** (legacy support; long-read mode)  
+- **Autocycle** (future support)
+
+Assemblies are written to:
 
 ```
 assemblies/genomes/<sample>.fasta
 ```
 
----
+After assembly, samples transition to the shared QC workflow:
 
-## CheckM Assessment
-
-CheckM is used to estimate:
-
-- **Completeness**  
-- **Contamination**  
-
-QC thresholds:
-
-- Completeness ≥ **90%**  
-- Contamination ≤ **10%**
+➡ **[QC for Assembled Genomes](./QC-For-Assembled-Genomes)**
 
 ---
 
-## Output Structure
+## Tool Selection and Versions
 
-Outputs are organized as:
-
-```
-QC_<RUN>/<accession>
-```
-
-### Directory Layout
-
-```
-qc_out/
-  ├── SampleA/
-  │    ├── consolidated.fastq.gz
-  │    ├── trimmed.fastq
-  │    ├── quality_metrics.txt
-  │    ├── *_distribution.png
-  │    ├── *_metrics.png
-  │    └── raw_tool_outputs/
-assemblies/
-  └── genomes/
-       └── SampleA.fasta
-checkM/
-  └── checkM_stats.txt
-<run_name>_qc_summary.tsv
-<run_name>_QC_report.pdf
-<timestamp>~<run_name>_qc.log
-```
-
-### Raw Tool Outputs
-
-Each sample includes raw output for:
-- Filtlong  
-- fastq_metrics intermediate logs  
-- Assembler logs  
-- KmerFinder raw results  
-- CheckM raw outputs  
-
-These are essential for troubleshooting.
+| Step | Tool / Module | Role in the Pipeline |
+|------|---------------|-----------------------|
+| FASTQ ingestion | Local filesystem or AWS S3 | Reads FASTQ data from either source and consolidates them per barcode |
+| Raw QC | Internal FASTQ quality parser | Computes total bases, mean quality, and Q-score distributions |
+| Read filtering | **Filtlong** | Removes low-quality reads and subsamples to a maximum useful depth |
+| Assembly | **Flye** (default) / Unicycler (legacy) | Generates long-read assemblies |
 
 ---
 
-## Troubleshooting
+## Output Structure (Nanopore-Specific Components)
 
-### 1. Log File
-
-Every run generates a detailed run log:
+All outputs are stored under:
 
 ```
-<timestamp>~<run_name>_qc.log
+<OUTPUT_DIR>/<RUN_NAME>/<ACCESSION>
 ```
 
-The log includes timestamps, command invocations, error messages, and system information.
-
-### 2. Per-Sample Raw Outputs
-
-Each sample includes a `raw_tool_outputs/` directory with:
-- Filtlong logs  
-- fastq_metrics raw statistics  
-- Assembler logs  
-- KmerFinder raw outputs  
-- CheckM intermediate files  
-
-Inspect these when QC fails.
-
-### 3. Pipeline Failure Checklist
-
-If the run fails:
-
-- **Check database status**
+### Directory Layout (Pre-Assembly)
 
 ```
-bactipipe list-db
+<OUTPUT_DIR>/<RUN_NAME>/
+ ├── qc_out/<sample>/
+ │     ├── consolidated.fastq
+ │     ├── trimmed.fastq
+ │     ├── raw_tool_outputs/
+ ├── assemblies/genomes/
+ ├── <run_name>_QC_report.pdf
+ └── <timestamp>~<run_name>_qc.log
 ```
 
-Details here:  
-👉 [Database Management](./Database-Management)
+Shared post-assembly QC output structure is described in:
 
-- Confirm Filtlong, Flye, Unicycler, KmerFinder, and CheckM are installed  
-- Ensure sample-barcode mapping in the sample sheet is correct  
-- Ensure barcode directories exist in the raw run folder  
-- Confirm sufficient RAM (Nanopore assemblies can be RAM-intensive)  
-- Verify adequate storage space  
+➡ **[QC for Assembled Genomes](./QC-For-Assembled-Genomes)**
+
+---
+
+## Post-Assembly QC
+
+After assembly, all remaining steps are platform-agnostic. These include species confirmation, CheckM evaluation, final QC integration, and generation of the diagnostic PDF report. They are documented in:
+
+➡ **[QC for Assembled Genomes](./QC-For-Assembled-Genomes)**
 
 ---
 
@@ -312,9 +229,7 @@ This workflow integrates:
 |------|-----------|
 | Filtlong | Wick et al. |
 | Flye | Kolmogorov et al. 2019 |
-| Unicycler | Wick et al. 2017 |
-| KmerFinder | Clausen et al. 2018 |
-| CheckM | Parks et al. 2015 |
+| Unicycler (legacy) | Wick et al. 2017 |
+| BactiPipe | ADL Genomics Workflow |
 
 ---
-
