@@ -14,7 +14,7 @@
 
 [WGS Quality Control (QC)](./WGS-Quality-Control)
 - [QC for Illumina Data](./QC-For-Illumina-Data)
- - - [Final Output Report](https://github.com/ADL-genomics/BactiPipe/wiki/QC-For-Illumina-Data#final-qc-pdf-report)
+  - [Final Output Report](https://github.com/ADL-genomics/BactiPipe/wiki/QC-For-Illumina-Data#final-qc-pdf-report)
 - [QC for Nanopore Data](./QC-For-Nanopore-Data)
 - [QC for Assembled Genomes](./QC-For-Assembled-Genomes)
 
