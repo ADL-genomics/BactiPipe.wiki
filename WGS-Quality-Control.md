@@ -1,268 +1,178 @@
-# BactiPipe Whole-Genome Sequencing Quality Control (QC) Overview
+# Quality Control of Whole-Genome Sequencing Data
 
-This page provides a unified, narrative-style overview of the **BactiPipe WGS Quality Control pipelines**.  
-It summarizes how Illumina and Nanopore sequencing data move through the QC process and how final QC decisions are made.  
-Platform‑specific details are provided on dedicated pages:
+Quality Control (QC) is a foundational component of the BactiPipe workflow. In the diagnostic setting — where whole-genome sequencing (WGS) may inform clinical decisions, outbreak investigations, and regulatory reporting—QC cannot be optional or superficial. It must be **rigorous, transparent, and reproducible**.
 
-- [Illumina QC Pipeline](./QC_Illumina)  
-- [Nanopore QC Pipeline](./QC_Nanopore)  
-- [Database Management](./Database-Management)
-
-BactiPipe QC is designed for the diagnostic needs of the **NGS section of the Penn State Animal Diagnostic Laboratory (ADL)** and closely follows internal SOP requirements. With minimal adjustments, it can be adapted for general microbial genomics workflows.
+This page provides a high-level overview of why QC is required for WGS-based diagnostics, how QC is structured within BactiPipe, and where to find detailed documentation for each module.
 
 ---
 
-## Purpose of the QC Pipeline
+## Why QC Is Required
 
-The purpose of BactiPipe QC is to ensure that raw sequencing data meet the quality needed to produce reliable bacterial whole‑genome assemblies.  
-The pipeline evaluates read quality, trimming requirements, genome coverage depth, assembly integrity, and organism identity. These results collectively determine whether a sample passes QC and is suitable for downstream analyses such as trait detection or strain relatedness.
+Sequencing-based diagnostics depend on the assumption that the genome assembly being analyzed is:
 
-Each sample passes through four major analytical phases:
+- **Accurate** – free from excessive sequencing errors  
+- **Representative** – corresponds to the intended isolate  
+- **Complete** – captures most of the organism’s genome  
+- **Uncontaminated** – not mixed with unrelated organisms  
+- **Reproducible** – able to withstand retrospective review  
 
-1. **Read‑level quality assessment and improvement**  
-2. **Genome assembly (for samples that meet minimum QC thresholds)**  
-3. **Organism confirmation from the assembled genome**  
-4. **Genome completeness and contamination assessment (CheckM)**
-
-Every run produces a detailed QC summary table, a consolidated PDF report, a structured output directory, and a comprehensive log for traceability.
+Without strong QC safeguards, downstream analyses such as virulence gene detection, antimicrobial resistance prediction, strain relatedness, and taxonomic assignment can yield misleading or incorrect results.  
 
 ---
 
-## High‑Level QC Workflow
+## Why QC Must Be Rigorous in Diagnostic Workflows
 
-Although Illumina and Nanopore QC pipelines rely on different trimming strategies and thresholds, their conceptual flow is the same.  
-Each sample begins with raw sequencing data, proceeds through read quality evaluation, assembly, species confirmation, and finally CheckM-based genome assessment.
+Diagnostic laboratories must meet higher standards than research pipelines. For this reason, BactiPipe QC was designed to:
 
-### **General QC Flow**
+### 1. Detect errors early rather than downstream
+QC catches issues such as low-quality reads, insufficient depth of coverage, sample mislabeling, taxonomic mismatches, and poor assemblies *before* any interpretive analysis is performed.
+
+### 2. Enforce objective and measurable thresholds
+Hard cutoffs—such as depth of coverage, mean read quality, assembly completeness, and contamination—ensure consistency across technicians, runs, and sites.
+
+### 3. Support auditing and traceability
+Every QC run produces:
+- Tool and database versions  
+- Full command history  
+- A structured log file  
+- Raw outputs for all tools  
+- A single PDF report summarizing all decisions  
+
+This ensures that results can be independently reviewed, verified, and reproduced.
+
+### 4. Maintain platform-specific sensitivity
+Illumina and Nanopore have fundamentally different error profiles and requirements. QC must respect each platform’s characteristics to avoid incorrect failures or false passes.
+
+---
+
+## Reproducibility and Version Control
+
+Reproducibility is not optional in diagnostic genomics. BactiPipe captures:
+
+- Versions of **all external tools** (fastp, SPAdes, Skesa, Flye, Filtlong, KmerFinder, CheckM)  
+- Versions of **all databases** (KmerFinder DB, CheckM marker sets)  
+- The version of BactiPipe used  
+- The command line used to execute the run  
+- System information (hostname, date/time, environment)  
+- All tool output files in their raw form  
+
+Together, these records allow any run to be repeated exactly, even months or years later, and support traceability during quality audits.
+
+---
+
+## Structure of the QC Workflow
+
+Because Illumina and Nanopore data require different pre-assembly checks, QC is divided into **three coordinated submodules**:
+
+### 1. QC for Illumina Data  
+Ensures that short-read data meet platform-specific requirements for read quality and depth before assembly.  
+➡ **[QC for Illumina Data](./QC-For-Illumina-Data-Updated)**
+
+---
+
+### 2. QC for Nanopore Data  
+Ensures that long-read data meet thresholds for yield, quality, and maximum useful depth before assembly.  
+➡ **[QC for Nanopore Data](./QC-For-Nanopore-Data)**
+
+---
+
+### 3. QC for Assembled Genomes *(Shared for both platforms)*  
+Once reads pass platform-specific QC and the genome is assembled, both workflows converge. This module performs:
+
+- Species confirmation (KmerFinder; Kraken2 in future versions)  
+- Assembly-level QC using CheckM  
+- Integration of all QC metrics  
+- Generation of the final diagnostic **PDF QC report** 
+- Organization of raw tool outputs and log files
+
+➡ **[QC for Assembled Genomes](./QC-For-Assembled-Genomes)**
+
+---
+
+## How These Modules Work Together
+
+1. **Raw reads undergo platform-specific QC.**  
+   Illumina and Nanopore each have their own error patterns, so early QC steps differ.
+
+2. **Passing samples are assembled using the appropriate assembler.**
+
+3. **All assembled genomes enter a unified QC evaluation.**  
+   Assembly completeness, contamination, and species identity are interpreted using the same criteria for both platforms.
+
+4. **A single PDF QC report is produced.**  
+   This report certifies whether the sample passed diagnostic QC and documents all tool versions, metadata, and intermediate metrics.
+
+---
+
+## **General QC Flow**
 
 ```mermaid
-flowchart TD
-
-    A[Start: Raw Sequencing Data] --> B{Select Platform}
-
-    B --> C1[Illumina Reads]
-    B --> C2[Nanopore Reads]
-
-    %% Illumina branch
-    C1 --> D1[Initial Quality Estimate (ProcQuality)]
-    D1 --> E1{Mean Q >= 30?}
-
-    E1 -->|Yes| F1[Proceed to Full QC Metrics (ProcQuality)]
-    E1 -->|No| G1[Trim with fastp @ Q30]
-    G1 --> H1[Recalculate Metrics (ProcQuality)]
-    H1 --> I1{Coverage Meets Requirement?}
+---
+config:
+  theme: neutral
+---
+flowchart TB
+    A["**Start: Raw Sequencing Data**"] --> B{"Select Platform"}
+    B --> C1["**Illumina Reads**"] & C2["**Nanopore Reads**"]
+    C1 --> D1["Initial Quality Estimate: ProcQuality"]
+    D1 --> E1{"Mean Q >= 30?"}
+    E1 -- Yes --> F1["Proceed to Full QC Metrics"]
+    E1 -- No --> G1["Trim with **Fastp** @ Q30"]
+    G1 --> H1["Recalculate Metrics"]
+    H1 --> I1{"Coverage Meets Requirement?"}
     F1 --> I1
-
-    I1 -->|No| J1[Second fastp Pass @ Q28]
-    J1 --> K1[Final QC Metrics (ProcQuality)]
-    I1 -->|Yes| L1[Illumina Read QC Pass]
+    I1 -- No --> J1["Second **Fastp** Pass @ Q28"]
+    J1 --> K1["**Final QC Metrics:**<br>Q&gt;= 28, cov&gt;=30X, &lt;= 300X"]
+    I1 -- Yes --> L1["**Illumina Read QC Pass**"]
     K1 --> L1
-
-    %% Nanopore branch
-    C2 --> M2[Merge FASTQs (Local or S3)]
-    M2 --> N2[Raw Metrics (fastq_metrics)]
-    N2 --> O2[Filtlong Trimming]
-    O2 --> P2[Final Metrics (fastq_metrics)]
-    P2 --> Q2[Nanopore Read QC Pass]
-
-    %% Shared downstream logic
-    L1 --> R[Genome Assembly (SPAdes / Unicycler / Flye)]
+    C2 --> M2["Merge FASTQs: Local or S3"]
+    M2 --> N2["Raw Metrics: fastq_metrics"]
+    N2 --> O2["**Filtlong** Trimming"]
+    O2 --> P2["**Final Metrics:**<br>Q&gt;= 15, cov&gt;=50X, &lt;= 300X"]
+    P2 --> Q2["**Nanopore Read QC Pass**"]
+    L1 --> R["**Genome Assembly**:<br>SPAdes / Skesa / Flye / Autocycler"]
     Q2 --> R
-
-    R --> S[KmerFinder Species ID]
-    R --> T[CheckM Completeness & Contamination]
-
-    S --> U[Combine QC Metrics]
+    R --> S["**Species ID:**<br>KmerFinder / Kraken"] & T["**CheckM** Completeness & Contamination"]
+    S --> U["Combine QC Metrics"]
     T --> U
-
-    U --> V[Final Outputs<br/>PDF QC Report + TSV Summary]
+    U --> V["**Final Output**:<br>PDF QC Report"]
+    A@{ shape: rounded}
+    C1@{ shape: rounded}
+    C2@{ shape: rounded}
+    D1@{ shape: rounded}
+    F1@{ shape: rounded}
+    G1@{ shape: rounded}
+    H1@{ shape: rounded}
+    J1@{ shape: rounded}
+    K1@{ shape: rounded}
+    L1@{ shape: rounded}
+    M2@{ shape: rounded}
+    N2@{ shape: rounded}
+    O2@{ shape: rounded}
+    P2@{ shape: rounded}
+    Q2@{ shape: rounded}
+    R@{ shape: rounded}
+    S@{ shape: rounded}
+    T@{ shape: rounded}
+    U@{ shape: rounded}
+    V@{ shape: rounded}
+    style E1 fill:#FFD600
+    style I1 fill:#FFD600
+    style L1 fill:#C8E6C9
+    style Q2 fill:#C8E6C9
+    style V fill:#BBDEFB
+    click C1 "./QC-For-Illumina-Data"
+    click C2 "./QC-For-Nanopore-Data"
+    click J1 "https://github.com/OpenGene/fastp"
+    click O2 "https://github.com/rrwick/Filtlong"
 ```
 
 ---
 
-## Core Components of the QC Workflow
+## Where to Go Next
 
-### **1. Sample Sheet and Expected Organism**
-
-Both QC pipelines require a simple tab‑delimited sample sheet indicating the sample ID and expected organism (plus barcode for Nanopore runs).
-
-Expected organism names must match the curated species list:
-
-```
-bactipipe/data/pathogenic_bacteria.txt
-```
-
-This file contains average genome sizes for pathogenic bacteria and is used to determine expected coverage.
-
-When the organism is `"Unknown"`, the pipeline still performs species confirmation, but this does **not** influence the overall QC decision.
+- ➡ **[QC for Illumina Data](./QC-For-Illumina-Data-Updated)**  
+- ➡ **[QC for Nanopore Data](./QC-For-Nanopore-Data)**  
+- ➡ **[QC for Assembled Genomes](./QC-For-Assembled-Genomes)**   
 
 ---
-
-### **2. Read‑Level Quality Assessment**
-
-#### Illumina QC:
-Illumina reads undergo:
-
-- A preliminary quality estimate  
-- Conditional trimming using **fastp**  
-  - First at Q30  
-  - If needed, a second pass at Q28  
-- Final quality evaluation using **ProcQuality**
-
-Coverage requirements depend on final mean Q score and organism.
-
-#### Nanopore QC:
-Nanopore reads are processed differently:
-
-- All FASTQ files per barcode are merged  
-- Raw read quality and yield are computed  
-- Reads are trimmed and subsampled using **Filtlong**, targeting a desired coverage  
-- Final quality statistics determine whether assembly will proceed  
-
----
-
-### **3. Genome Assembly**
-
-Only samples satisfying the read‑level QC thresholds are assembled.
-
-Assemblers used:
-
-- **SPAdes** – Illumina default  
-- **Unicycler** – Illumina alternative, ONT hybrid  
-- **Flye** – Nanopore default  
-
-Assemblies are located under:
-
-```
-assemblies/genomes/<sample>.fasta
-```
-
----
-
-### **4. Species Confirmation via KmerFinder**
-
-Assembled genomes are compared with the KmerFinder database to determine species identity.
-
-**QC interpretation:**
-
-- If an expected species is provided and recognized:
-  - A mismatch results in **QC Fail**
-- If `"Unknown"` organism was provided:
-  - The species match is reported but does not influence QC verdict
-
-Database installation and updates:  
-👉 [Database Management](./Database-Management)
-
----
-
-### **5. Genome Completeness and Contamination (CheckM)**
-
-CheckM results form part of the final QC evaluation.
-
-QC thresholds:
-
-- **Completeness ≥ 90%**  
-- **Contamination ≤ 10%**
-
-If CheckM fails either criterion, the sample fails QC even if other metrics passed.
-
----
-
-## Final Outputs
-
-A complete QC run produces a structured set of outputs suitable for diagnostics, reporting, and troubleshooting.
-
-### **1. Final PDF QC Report**
-This is the primary output and contains:
-
-- Run metadata (analyst, timestamps, server, command used)
-- Tool versions and database versions  
-- Per‑sample QC results  
-- Read‑quality plots  
-- Species confirmation  
-- CheckM results  
-- Final Pass/Fail for each sample  
-
-### **2. Tab‑Separated QC Summary**
-A machine‑readable table summarizing all QC results:
-
-```
-<run_name>_qc_summary.tsv
-```
-
-### **3. Main Log File**
-Detailed log containing timestamps, executed commands, warnings, and tool messages:
-
-```
-<timestamp>~<run_name>_qc.log
-```
-
-### **4. Structured Output Directories**
-Including:
-
-- QC metrics  
-- Raw tool outputs  
-- Assemblies  
-- CheckM results  
-
-Example:
-
-```
-QC_<RUN>/<accession>
- ├── qc_out/<sample>/
- ├── assemblies/genomes/
- ├── checkM/
- ├── <run_name>_qc_summary.tsv
- ├── <run_name>_QC_report.pdf
- └── <timestamp>~<run_name>_qc.log
-```
-
----
-
-## Troubleshooting and Diagnostics
-
-If any step fails, BactiPipe provides multiple layers of information for debugging.
-
-### **1. Review the Main Log File**
-This file contains detailed command traces and timestamps.
-
-### **2. Examine Raw Tool Outputs**
-Each sample has:
-
-```
-qc_out/<sample>/raw_tool_outputs/
-```
-
-Inspect these for tool‑specific error messages.
-
-### **3. Check Database Status**
-Database issues are a common cause of failures.  
-Verify database installation and version status using:
-
-```
-bactipipe list-db
-```
-
-Database details:  
-👉 [Database Management](./Database-Management)
-
-### **4. Verify Sample Sheet and File Naming**
-Incorrect organism names or mismatched FASTQ folder names can cause early termination.
-
-### **5. Ensure All Required Tools Are Installed**
-fastp, Filtlong, SPAdes, Unicycler, Flye, KmerFinder, and CheckM must be available in the active environment.
-
-### **6. Check System Resources**
-Insufficient memory or disk space may interrupt assemblies, especially for Nanopore data.
-
----
-
-## Next Steps
-
-For platform‑specific workflows, examples, inputs, and troubleshooting, refer to:
-
-- **Illumina QC** → [QC_Illumina](./QC_Illumina)  
-- **Nanopore QC** → [QC_Nanopore](./QC_Nanopore)
-
-This overview provides the conceptual foundation behind both QC pipelines and explains how individual components work together to generate final QC reports within BactiPipe.
-

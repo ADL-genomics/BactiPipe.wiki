@@ -15,6 +15,7 @@
 [WGS Quality Control (QC)](./WGS-Quality-Control)
 - [QC for Illumina Data](./QC-For-Illumina-Data)
 - [QC for Nanopore Data](./QC-For-Nanopore-Data)
+- [QC for Assembled Genomes](./QC-For-Assembled-Genomes)
 
 [Strain Relatedness Analysis](./Strain-Relatedness-Analysis)
 

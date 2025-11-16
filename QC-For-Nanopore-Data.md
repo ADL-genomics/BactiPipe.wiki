@@ -1,4 +1,4 @@
-# Nanopore Whole-Genome Sequencing Quality Control
+# Quality Control of Nanopore WGS Data 
 
 This page describes the workflow for **Oxford Nanopore (ONT) WGS Quality Control (QC)** using the BactiPipe sub-command:
 
@@ -12,7 +12,7 @@ The pipeline evaluates raw Nanopore reads, performs quality and coverage filteri
 
 ## Purpose of This Tool
 
-Nanopore reads differ significantly from Illumina reads—longer but noisier—requiring a QC process designed specifically for ONT data.
+Nanopore reads differ significantly from Illumina reads — longer but noisier — requiring a QC process designed specifically for ONT data.
 
 This sub-pipeline:
 
