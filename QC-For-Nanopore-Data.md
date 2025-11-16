@@ -73,7 +73,7 @@ BactiPipe automatically locates all FASTQ files under each barcode and consolida
 A **three-column, tab-delimited file without a header**:
 
 | Column | Name | Description |
-|--------|------|-------------|
+|:-------|:-----|:------------|
 | 1 | sample | Sample ID |
 | 2 | organism | Expected organism name |
 | 3 | barcode | Nanopore barcode (e.g., NB01, barcode02) |
@@ -178,11 +178,11 @@ After assembly, samples transition to the shared QC workflow:
 ## Tool Selection
 
 | Step | Tool / Module | Role in the Pipeline |
-|------|---------------|-----------------------|
+|:-----|:--------------|:----------------------|
 | FASTQ ingestion | Local filesystem or AWS S3 | Reads FASTQ data from either source and consolidates them per barcode |
 | Raw QC | Internal FASTQ quality parser | Computes total bases, mean quality, and Q-score distributions |
 | Read filtering | **Filtlong** | Removes low-quality reads and subsamples to a maximum useful depth |
-| Assembly | **Flye** (default) / Unicycler (legacy) | Generates long-read assemblies |
+| Assembly | **Flye** (default) / Unicycler (legacy) / Tricycler (future support) | Generates long-read assemblies |
 
 ---
 
@@ -226,10 +226,9 @@ After assembly, all remaining steps are platform-agnostic. These include species
 This workflow integrates:
 
 | Tool | Reference |
-|------|-----------|
+|:-----|:----------|
 | Filtlong | Wick et al. |
 | Flye | Kolmogorov et al. 2019 |
 | Unicycler (legacy) | Wick et al. 2017 |
-| BactiPipe | ADL Genomics Workflow |
 
 ---

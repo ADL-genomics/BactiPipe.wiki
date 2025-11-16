@@ -73,7 +73,7 @@ Single-end or paired-end reads are supported.
 A **two-column, tab-delimited file without a header**:
 
 | Column | Name | Description |
-|--------|------|-------------|
+|:-------|:-----|:------------|
 | 1 | sample | Identifier matching FASTQ folder |
 | 2 | organism | Expected organism name |
 
@@ -164,7 +164,7 @@ If coverage still fails → **QC fails**.
 ## Tool Selection
 
 | Step | Tool / Module | Role in the Pipeline |
-|------|---------------|-----------------------|
+|:-----|:--------------|:----------------------|
 | Pre-QC quality estimation | **Internal FASTQ quality parser** | Streams FASTQ files, decodes Phred scores, and computes mean quality, Q-score distributions, total reads, and total bases. |
 | Trimming | **fastp** | Performs Q30 and (if needed) Q28 trimming passes to improve read quality and coverage. |
 | Assembly | **SPAdes** or **Skesa** | De novo assembly of Illumina reads (default: SPAdes). |
@@ -185,7 +185,7 @@ For details on these shared steps, see:
 This workflow integrates:
 
 | Tool | Reference |
-|------|-----------|
+|:-----|:----------|
 | fastp | Chen et al. 2018 |
 | SPAdes | Bankevich et al. 2012 |
 | Skesa | Souvorov et al. 2018 |
