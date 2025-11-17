@@ -166,7 +166,7 @@ Once reads pass platform-specific QC and the genome is assembled, both workflows
 
 ## Where to Go Next
 
-- ➡ **[QC for Illumina Data](./QC-For-Illumina-Data-Updated)**  
+- ➡ **[QC for Illumina Data](./QC-For-Illumina-Data)**  
 - ➡ **[QC for Nanopore Data](./QC-For-Nanopore-Data)**  
 - ➡ **[QC for Assembled Genomes](./QC-For-Assembled-Genomes)**   
 
