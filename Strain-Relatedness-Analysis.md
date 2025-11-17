@@ -210,9 +210,7 @@ All other files are provided to support troubleshooting, particularly when certa
 
 ## Troubleshooting
 
-The pipeline performs several **preflight checks** before running. If any check fails, the run terminates early with an explicit message identifying the problem. The most common issues and their resolutions are listed below.
-
-See the detailed [Troubleshouting notes](./Relatedness-Troubleshooting-Notes)
+The pipeline performs several **preflight checks** before running. If any check fails, the run terminates early with an explicit message identifying the problem. The most common issues and their resolutions are listed in the dedicated detailed [Troubleshouting Notes](./Relatedness-Troubleshooting-Notes).
 
 ---
 

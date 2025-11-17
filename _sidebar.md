@@ -1,8 +1,6 @@
-# Overview
+# Contents
 
-- [Home](./Home)
-
-- [Workflow Overview](./wiki#-workflow-overview)
+- [Workflow Overview](./Home)
 
 # Installation and Environment Setup
 
@@ -49,7 +47,6 @@
     - [Species confirmation](./QC-For-Assembled-Genomes#step-1--species-confirmation)
     - [Assembly QC](./QC-For-Assembled-Genomes#step-2--assembly-quality-assessment-checkm)
     - [Final Output Report](./QC-For-Assembled-Genomes#step-4--final-pdf-qc-report)
-    - [Output Structure](./Strain-Relatedness-Analysis#output-structure)
     - [Troubleshooting](./QC-For-Assembled-Genomes#troubleshooting-shared-for-illumina-and-nanopore)
 
 ## Strain Relatedness Analysis
