@@ -16,7 +16,7 @@ config:
 flowchart TB
     A["**Start: Raw Sequencing Data**"] --> B{"Select Platform"}
     B --> C1["**Illumina Reads**"] & C2["**Nanopore Reads**"]
-    C1 --> D1["Initial Quality Estimate"]
+    C1 --> D1["Initial Quality Estimate: ProcQuality"]
     D1 --> E1{"Mean Q >= 30?"}
     E1 -- Yes --> F1["Proceed to Full QC Metrics"]
     E1 -- No --> G1["Trim with **Fastp** @ Q30"]
@@ -24,7 +24,7 @@ flowchart TB
     H1 --> I1{"Coverage Meets Requirement?"}
     F1 --> I1
     I1 -- No --> J1["Second **Fastp** Pass @ Q28"]
-    J1 --> K1["**Final QC Metrics:**<br>Q&gt;= 28, cov&gt;=30X]
+    J1 --> K1["**Final QC Metrics:**<br>Q&gt;= 28, cov&gt;=30X"]
     I1 -- Yes --> L1["**Illumina Read QC Pass**"]
     K1 --> L1
     C2 --> M2["Merge FASTQs: Local or S3"]
