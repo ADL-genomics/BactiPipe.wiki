@@ -1,4 +1,4 @@
-# Quality Control of Whole-Genome Sequencing Data
+<h1 style="margin-top: 0; font-size: 2.0rem;">Quality Control of Whole-Genome Sequencing Data</h1>
 
 Quality Control (QC) is a foundational component of the BactiPipe workflow. In the diagnostic setting — where whole-genome sequencing (WGS) may inform clinical decisions, outbreak investigations, and regulatory reporting—QC cannot be optional or superficial. It must be **rigorous, transparent, and reproducible**.
 
