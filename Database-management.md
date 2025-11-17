@@ -205,28 +205,9 @@ amrfinder         installed DB version 2025-07-16.1 (not checked against NCBI)
 
 ---
 
-## DB Version Freshness Policies
-
-### CGE git DBs  
-Up-to-date if local commit matches upstream.
-
-### ABRicate DBs  
-Fresh if updated within ~6 months.
-
-### AMRFinder DB  
-Version is the directory name inside:
-
-```
-$CONDA_PREFIX/share/amrfinderplus/data/<version>/
-```
-
-No official API exists to determine the newest version without calling `amrfinder -u`.
-
----
-
 ## Customizing Database Locations
 
-You may set a custom root directory *before installation*:
+A custom root directory can be set *before installation*:
 
 ```
 export BACTIPIPE_DB_DIR=/mnt/data/BactiPipeDB

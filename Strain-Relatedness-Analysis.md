@@ -208,15 +208,11 @@ All other files are provided to support troubleshooting, particularly when certa
 
 ---
 
-## Troubleshooting and operational notes
+## Troubleshooting
 
-During preflight, the run terminates early if a required executable is missing, displaying an explicit message that identifies the missing tool and, when relevant, the environment in which it was expected. Database folders are also verified in advance to prevent long analyses from failing late due to a missing scheme.
+The pipeline performs several **preflight checks** before running. If any check fails, the run terminates early with an explicit message identifying the problem. The most common issues and their resolutions are listed below.
 
-The known `input_Ks` error in SeqSero2 is handled automatically by retrying in assembly mode; this fallback is logged both to stdout and to the corresponding sample’s serotype directory. SKA2 requires at least two genomes to compute distances, and the early SKA preflight writes a file list before halting the run if this condition is not met.
-
-When a run is resumed with `--resume`, any sample that is unexpectedly recomputed can be rebuilt selectively by removing its tool output folder and re-running the pipeline.
-
-The ANI output includes the alignment fraction (AF) in the dedicated ANI TSV for quality control, but AF is intentionally excluded from the final summary table to maintain compactness. Including AF in the final table, if desired, requires only a minor modification to the consolidation step.
+See the detailed [Troubleshouting notes](./Relatedness-Troubleshooting-Notes)
 
 ---
 

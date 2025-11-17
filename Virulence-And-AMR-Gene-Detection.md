@@ -249,11 +249,20 @@ Thresholds are displayed in both `versions.json` and the PDF header.
 
 ## Troubleshooting
 
-- The run will stop if a required executable is missing or a database cannot be found.  
-- FASTA files listed in the sample sheet but missing from the genome folder are skipped with a warning.  
-- Temporary directories are created under `<outdir>/.tmp/` and automatically cleaned.  
-- When separate conda environments are used (`viramr` and `abricate`), the pipeline automatically switches between them.  
-- `versions.json` provides a full record of tool and database versions for reproducibility.
+If the run exits with errors or seem to complete but fails to produce expected output files, investigate the root cause for the error:
+
+- Open the `logs` subdirectory within the output directory and check the log file for one of the samples.
+- You may need to check the tool-specific log file in the tool's raw output path under the subdirectory `<OUTPUT_DIR>/raw/<tool>`.
+
+See the detailed [Troubleshouting notes](./Traits-Detection-Troubleshooting-Notes)
+
+If the run terminates with an error or appears to complete but expected output files are missing, you should investigate the underlying cause:
+
+Start by opening the logs subdirectory in the output directory and review the log for one of the samples. These logs capture all tool commands, error messages, and file-level issues encountered during processing.
+
+If the issue appears tool-specific (e.g., AMRFinderPlus, VirulenceFinder, ABRicate), also examine the raw tool outputs under <OUTPUT_DIR>/raw/<tool>/, where additional error messages may be recorded.
+
+For more detailed guidance on identifying and resolving common issues, see the dedicated [Troubleshouting notes](./Traits-Detection-Troubleshooting-Notes).
 
 ---
 
