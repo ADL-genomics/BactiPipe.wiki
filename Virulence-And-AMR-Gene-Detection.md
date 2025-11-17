@@ -249,20 +249,13 @@ Thresholds are displayed in both `versions.json` and the PDF header.
 
 ## Troubleshooting
 
-If the run exits with errors or seem to complete but fails to produce expected output files, investigate the root cause for the error:
-
-- Open the `logs` subdirectory within the output directory and check the log file for one of the samples.
-- You may need to check the tool-specific log file in the tool's raw output path under the subdirectory `<OUTPUT_DIR>/raw/<tool>`.
-
-See the detailed [Troubleshouting notes](./Traits-Detection-Troubleshooting-Notes)
-
-If the run terminates with an error or appears to complete but expected output files are missing, you should investigate the underlying cause:
+If the run terminates with an error or appears to complete but expected output files are missing, the underlying cause should be inverstigated:
 
 Start by opening the logs subdirectory in the output directory and review the log for one of the samples. These logs capture all tool commands, error messages, and file-level issues encountered during processing.
 
-If the issue appears tool-specific (e.g., AMRFinderPlus, VirulenceFinder, ABRicate), also examine the raw tool outputs under <OUTPUT_DIR>/raw/<tool>/, where additional error messages may be recorded.
+If the issue appears tool-specific (e.g., AMRFinderPlus, VirulenceFinder, ABRicate), also examine the raw tool outputs under `<OUTPUT_DIR>/raw/<tool>`, where additional error messages may be recorded.
 
-For more detailed guidance on identifying and resolving common issues, see the dedicated [Troubleshouting notes](./Traits-Detection-Troubleshooting-Notes).
+For more detailed guidance on identifying and resolving common issues, see the dedicated [Troubleshouting Notes](./Traits-Detection-Troubleshooting-Notes).
 
 ---
 
@@ -277,7 +270,6 @@ Please cite the corresponding publications when reporting results derived from t
 | **VirulenceFinder** | [PMC3993690](https://pmc.ncbi.nlm.nih.gov/articles/PMC3993690/) |
 | **VFDB** | [PMC539962](https://pmc.ncbi.nlm.nih.gov/articles/PMC539962/) |
 | **ResFinder** | [PMC7662176](https://pmc.ncbi.nlm.nih.gov/articles/PMC7662176/) |
-| **CARD** | [PMC7145624](https://pmc.ncbi.nlm.nih.gov/articles/PMC7145624/) |
 | **ABRicate** | [GitHub Repo](https://github.com/tseemann/abricate) |
 
 ---

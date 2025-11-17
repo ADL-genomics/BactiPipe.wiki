@@ -6,6 +6,66 @@ This page provides a high-level overview of why QC is required for WGS-based dia
 
 ---
 
+## **General QC Flowchart**
+
+```mermaid
+---
+config:
+  theme: neutral
+---
+flowchart TB
+    A["**Start: Raw Sequencing Data**"] --> B{"Select Platform"}
+    B --> C1["**Illumina Reads**"] & C2["**Nanopore Reads**"]
+    C1 --> D1["Initial Quality Estimate"]
+    D1 --> E1{"Mean Q >= 30?"}
+    E1 -- Yes --> F1["Proceed to Full QC Metrics"]
+    E1 -- No --> G1["Trim with **Fastp** @ Q30"]
+    G1 --> H1["Recalculate Metrics"]
+    H1 --> I1{"Coverage Meets Requirement?"}
+    F1 --> I1
+    I1 -- No --> J1["Second **Fastp** Pass @ Q28"]
+    J1 --> K1["**Final QC Metrics:**<br>Q&gt;= 28, cov&gt;=30X]
+    I1 -- Yes --> L1["**Illumina Read QC Pass**"]
+    K1 --> L1
+    C2 --> M2["Merge FASTQs: Local or S3"]
+    M2 --> N2["Raw Metrics: fastq_metrics"]
+    N2 --> O2["**Filtlong** Trimming"]
+    O2 --> P2["**Final Metrics:**<br>Q&gt;= 15, cov&gt;=50X, &lt;= 300X"]
+    P2 --> Q2["**Nanopore Read QC Pass**"]
+    L1 --> R["**Genome Assembly**:<br>SPAdes / Skesa / Flye / Autocycler"]
+    Q2 --> R
+    R --> S["**Species ID:**<br>KmerFinder / Kraken"] & T["**CheckM** Completeness & Contamination"]
+    S --> U["Combine QC Metrics"]
+    T --> U
+    U --> V["**Final Output**:<br>PDF QC Report"]
+    A@{ shape: rounded}
+    C1@{ shape: rounded}
+    C2@{ shape: rounded}
+    D1@{ shape: rounded}
+    F1@{ shape: rounded}
+    G1@{ shape: rounded}
+    H1@{ shape: rounded}
+    J1@{ shape: rounded}
+    K1@{ shape: rounded}
+    L1@{ shape: rounded}
+    M2@{ shape: rounded}
+    N2@{ shape: rounded}
+    O2@{ shape: rounded}
+    P2@{ shape: rounded}
+    Q2@{ shape: rounded}
+    R@{ shape: rounded}
+    S@{ shape: rounded}
+    T@{ shape: rounded}
+    U@{ shape: rounded}
+    V@{ shape: rounded}
+    style E1 fill:#FFD600
+    style I1 fill:#FFD600
+    style L1 fill:#C8E6C9
+    style Q2 fill:#C8E6C9
+    style V fill:#BBDEFB
+```
+---
+
 ## Why QC Is Required
 
 Sequencing-based diagnostics depend on the assumption that the genome assembly being analyzed is:
@@ -101,67 +161,6 @@ Once reads pass platform-specific QC and the genome is assembled, both workflows
 
 4. **A single PDF QC report is produced.**  
    This report certifies whether the sample passed diagnostic QC and documents all tool versions, metadata, and intermediate metrics.
-
----
-
-## **General QC Flow**
-
-```mermaid
----
-config:
-  theme: neutral
----
-flowchart TB
-    A["**Start: Raw Sequencing Data**"] --> B{"Select Platform"}
-    B --> C1["**Illumina Reads**"] & C2["**Nanopore Reads**"]
-    C1 --> D1["Initial Quality Estimate: ProcQuality"]
-    D1 --> E1{"Mean Q >= 30?"}
-    E1 -- Yes --> F1["Proceed to Full QC Metrics"]
-    E1 -- No --> G1["Trim with **Fastp** @ Q30"]
-    G1 --> H1["Recalculate Metrics"]
-    H1 --> I1{"Coverage Meets Requirement?"}
-    F1 --> I1
-    I1 -- No --> J1["Second **Fastp** Pass @ Q28"]
-    J1 --> K1["**Final QC Metrics:**<br>Q&gt;= 28, cov&gt;=30X, &lt;= 300X"]
-    I1 -- Yes --> L1["**Illumina Read QC Pass**"]
-    K1 --> L1
-    C2 --> M2["Merge FASTQs: Local or S3"]
-    M2 --> N2["Raw Metrics: fastq_metrics"]
-    N2 --> O2["**Filtlong** Trimming"]
-    O2 --> P2["**Final Metrics:**<br>Q&gt;= 15, cov&gt;=50X, &lt;= 300X"]
-    P2 --> Q2["**Nanopore Read QC Pass**"]
-    L1 --> R["**Genome Assembly**:<br>SPAdes / Skesa / Flye / Autocycler"]
-    Q2 --> R
-    R --> S["**Species ID:**<br>KmerFinder / Kraken"] & T["**CheckM** Completeness & Contamination"]
-    S --> U["Combine QC Metrics"]
-    T --> U
-    U --> V["**Final Output**:<br>PDF QC Report"]
-    A@{ shape: rounded}
-    C1@{ shape: rounded}
-    C2@{ shape: rounded}
-    D1@{ shape: rounded}
-    F1@{ shape: rounded}
-    G1@{ shape: rounded}
-    H1@{ shape: rounded}
-    J1@{ shape: rounded}
-    K1@{ shape: rounded}
-    L1@{ shape: rounded}
-    M2@{ shape: rounded}
-    N2@{ shape: rounded}
-    O2@{ shape: rounded}
-    P2@{ shape: rounded}
-    Q2@{ shape: rounded}
-    R@{ shape: rounded}
-    S@{ shape: rounded}
-    T@{ shape: rounded}
-    U@{ shape: rounded}
-    V@{ shape: rounded}
-    style E1 fill:#FFD600
-    style I1 fill:#FFD600
-    style L1 fill:#C8E6C9
-    style Q2 fill:#C8E6C9
-    style V fill:#BBDEFB
-```
 
 ---
 

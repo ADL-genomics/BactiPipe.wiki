@@ -30,7 +30,9 @@
 
 ## WGS Quality Control (QC)
 
-- [Overview of the QC Pipeline)](./WGS-Quality-Control)
+- [Overview of the QC Pipeline](./WGS-Quality-Control)
+    - [General QC Flowchart](./WGS-Quality-Control#general-qc-flowchart)
+    - [Structure of the QC Workflow](./WGS-Quality-Control#structure-of-the-qc-workflow)
 
 - [QC for Illumina Data](./QC-For-Illumina-Data)
     - [Overview of the tool](./QC-For-Illumina-Data#Overview-of-the-tool)
